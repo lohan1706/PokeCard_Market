@@ -14,7 +14,6 @@ type SealedItem = {
   currency: string | null;
   capturedOn: string | null;
   imageUrl: string | null;
-  fallbackImageUrl: string | null;
   set: { name: string } | null;
 };
 
@@ -81,12 +80,7 @@ export function SealedDetail({ id }: { id: string }) {
       {status === 'ready' && item ? (
         <section className="mt-6">
           <div className="flex items-start gap-5">
-            <SealedFace
-              name={item.name}
-              category={item.category}
-              imageUrl={item.imageUrl}
-              fallbackImageUrl={item.fallbackImageUrl}
-            />
+            <SealedFace name={item.name} category={item.category} imageUrl={item.imageUrl} large />
             <div>
               <h1 className="text-4xl font-semibold tracking-tight">{item.name}</h1>
               <p className="mt-3 text-slate-600">

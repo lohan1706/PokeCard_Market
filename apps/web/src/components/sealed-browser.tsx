@@ -32,7 +32,6 @@ type SealedItem = {
   priceBasis: string | null;
   capturedOn: string | null;
   imageUrl: string | null;
-  fallbackImageUrl: string | null;
   set: { code: string; name: string } | null;
 };
 
@@ -325,7 +324,6 @@ export function SealedBrowser() {
                     name={item.name}
                     category={categoryLabel(item.category)}
                     imageUrl={item.imageUrl}
-                    fallbackImageUrl={item.fallbackImageUrl}
                   />
                   <div>
                     <Link

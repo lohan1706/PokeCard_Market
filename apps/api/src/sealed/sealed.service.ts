@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { groupSets, resolveSetCodes } from '../catalog/set-group';
-import { setLogoFromCardImage } from './sealed-image';
+import { fetchSealedImage } from './sealed-image';
 
 export type SealedQuery = {
   name?: string;
@@ -39,19 +39,7 @@ export class SealedService {
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
         include: {
-          set: {
-            select: {
-              id: true,
-              code: true,
-              name: true,
-              language: true,
-              cards: {
-                where: { imageUrl: { not: null } },
-                select: { imageUrl: true },
-                take: 1,
-              },
-            },
-          },
+          set: { select: { code: true, name: true, language: true } },
           prices: {
             where: { currency: 'EUR' },
             orderBy: { capturedOn: 'desc' },
@@ -64,17 +52,13 @@ export class SealedService {
     return {
       items: items.map((item) => {
         const price = item.prices[0];
-        const cardImage = item.set?.cards[0]?.imageUrl ?? null;
         return {
           id: item.id,
           name: item.name,
           category: item.category,
           cardmarketProductId: item.cardmarketProductId,
-          imageUrl: setLogoFromCardImage(cardImage),
-          fallbackImageUrl: cardImage,
-          set: item.set
-            ? { code: item.set.code, name: item.set.name, language: item.set.language }
-            : null,
+          imageUrl: `/api/v1/sealed/${item.id}/image`,
+          set: item.set,
           market: price ? price.market.toFixed(2) : null,
           low: price?.low ? price.low.toFixed(2) : null,
           currency: price ? 'EUR' : null,
@@ -94,18 +78,7 @@ export class SealedService {
     const item = await this.prisma.sealedProduct.findUnique({
       where: { id },
       include: {
-        set: {
-          select: {
-            code: true,
-            name: true,
-            language: true,
-            cards: {
-              where: { imageUrl: { not: null } },
-              select: { imageUrl: true },
-              take: 1,
-            },
-          },
-        },
+        set: { select: { code: true, name: true, language: true } },
         prices: {
           where: { currency: 'EUR' },
           orderBy: { capturedOn: 'desc' },
@@ -117,21 +90,32 @@ export class SealedService {
       throw new NotFoundException('Produit scellé introuvable');
     }
     const price = item.prices[0];
-    const cardImage = item.set?.cards[0]?.imageUrl ?? null;
     return {
       id: item.id,
       name: item.name,
       category: item.category,
       cardmarketProductId: item.cardmarketProductId,
-      imageUrl: setLogoFromCardImage(cardImage),
-      fallbackImageUrl: cardImage,
-      set: item.set
-        ? { code: item.set.code, name: item.set.name, language: item.set.language }
-        : null,
+      imageUrl: `/api/v1/sealed/${item.id}/image`,
+      set: item.set,
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
     };
+  }
+
+  async image(id: string) {
+    const item = await this.prisma.sealedProduct.findUnique({
+      where: { id },
+      select: { category: true, cardmarketProductId: true },
+    });
+    if (!item) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    const image = await fetchSealedImage(item.category, item.cardmarketProductId);
+    if (!image) {
+      throw new NotFoundException('Image du produit indisponible');
+    }
+    return image;
   }
 
   async history(id: string) {

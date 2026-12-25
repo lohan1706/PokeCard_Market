@@ -57,7 +57,7 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
     await page.goto('/sealed');
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
-    await expect(page.getByRole('img', { name: /Visuel de/ }).first()).toBeVisible();
+    await expect(page.getByRole('img', { name: /Photo de/ }).first()).toBeVisible();
     await page.getByRole('combobox', { name: 'Extension' }).fill('Aquapolis');
     await page.getByRole('option', { name: 'Aquapolis' }).click();
     await expect(page.getByRole('button', { name: 'ETB' })).toHaveCount(0);

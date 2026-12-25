@@ -1,13 +1,15 @@
-import { setLogoFromCardImage } from '../../src/sealed/sealed-image';
+import { sealedImageUrls } from '../../src/sealed/sealed-image';
 
 describe('sealed image', () => {
-  it('builds a set logo url from a card image', () => {
-    expect(setLogoFromCardImage('https://assets.tcgdex.net/fr/sv/sv03.5/001/high.webp')).toBe(
-      'https://assets.tcgdex.net/fr/sv/sv03.5/logo.webp',
-    );
+  it('builds Cardmarket product image urls for an elite trainer box', () => {
+    expect(sealedImageUrls('Pokémon Elite Trainer Boxes', 895551)).toEqual([
+      'https://product-images.s3.cardmarket.com/1016/895551/895551.png',
+      'https://product-images.s3.cardmarket.com/1016/895551/895551.jpg',
+      'https://product-images.s3.cardmarket.com/1016/895551/895551.webp',
+    ]);
   });
 
-  it('ignores images that are not hosted by TCGdex', () => {
-    expect(setLogoFromCardImage('https://example.test/card.webp')).toBeNull();
+  it('returns no url for an unknown category', () => {
+    expect(sealedImageUrls('Unknown', 895551)).toEqual([]);
   });
 });

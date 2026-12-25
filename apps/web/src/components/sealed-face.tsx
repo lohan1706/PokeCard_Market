@@ -6,35 +6,32 @@ export function SealedFace({
   name,
   category,
   imageUrl,
-  fallbackImageUrl,
+  large = false,
 }: {
   name: string;
   category: string;
   imageUrl: string | null;
-  fallbackImageUrl: string | null;
+  large?: boolean;
 }) {
-  const [src, setSrc] = useState(imageUrl ?? fallbackImageUrl);
-  if (!src) {
+  const [failed, setFailed] = useState(false);
+  const size = large ? 'h-48 w-48' : 'h-24 w-24';
+  if (!imageUrl || failed) {
     return (
-      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-100 px-2 text-center text-xs font-medium text-slate-600">
+      <div
+        className={`flex ${size} shrink-0 items-center justify-center rounded-lg bg-slate-100 px-2 text-center text-xs font-medium text-slate-600`}
+      >
         {category}
       </div>
     );
   }
   return (
-    // Hotlink only: set artwork stays hosted by TCGdex.
+    // Product photo is served by our API from the Cardmarket product image.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
-      alt={`Visuel de ${name}`}
-      className="h-24 w-24 shrink-0 rounded-lg bg-slate-50 object-contain"
-      onError={() => {
-        if (fallbackImageUrl && src !== fallbackImageUrl) {
-          setSrc(fallbackImageUrl);
-          return;
-        }
-        setSrc(null);
-      }}
+      src={imageUrl}
+      alt={`Photo de ${name}`}
+      className={`${size} shrink-0 rounded-lg bg-slate-50 object-contain`}
+      onError={() => setFailed(true)}
     />
   );
 }
