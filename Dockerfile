@@ -22,7 +22,7 @@ RUN pnpm --filter @pokecard/web build
 
 FROM node:22-bookworm-slim AS api
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && apt-get install -y --no-install-recommends openssl ca-certificates tar \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo/apps/api
 ENV NODE_ENV=production

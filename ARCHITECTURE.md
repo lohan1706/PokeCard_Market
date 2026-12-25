@@ -8,7 +8,7 @@ PokéCard Market est un monorepo. Le socle livre l’infrastructure, le schéma 
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | `apps/web`               | Next.js. Le navigateur reste sur cette origine. `/api/v1/*` est réécrit vers NestJS.    |
 | `apps/api`               | NestJS. Préfixe `/api/v1`, validation d’environnement, Prisma, santé, document OpenAPI. |
-| `apps/api/src/worker.ts` | Processus séparé, prêt pour l’import quotidien. Il ne collecte encore aucun prix.       |
+| `apps/api/src/worker.ts` | Met à jour les prix Cardmarket chaque jour et le catalogue chaque semaine.              |
 
 Le frontend appelle l’API en same-origin. `API_INTERNAL_URL` désigne NestJS depuis le serveur Next.js (`http://localhost:3001` en local, `http://api:3001` dans Compose).
 
