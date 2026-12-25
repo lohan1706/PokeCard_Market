@@ -38,6 +38,7 @@ export type CatalogCard = {
   };
   variants: CatalogVariant[];
   conditions: Array<{ code: string; label: string; coefficient: string }>;
+  languages?: Array<{ language: string; id: string }>;
 };
 
 export type CatalogPage = {

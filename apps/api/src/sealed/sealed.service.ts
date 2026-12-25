@@ -3,6 +3,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { groupSets, resolveSetCodes } from '../catalog/set-group';
 import { fetchSealedImage } from './sealed-image';
+import { defaultSealedLanguage, sealedLanguages, sealedMatchKey } from './sealed-language';
 
 export type SealedQuery = {
   name?: string;
@@ -74,7 +75,7 @@ export class SealedService {
     };
   }
 
-  async detail(id: string) {
+  async detail(id: string, language?: string) {
     const item = await this.prisma.sealedProduct.findUnique({
       where: { id },
       include: {
@@ -89,14 +90,31 @@ export class SealedService {
     if (!item) {
       throw new NotFoundException('Produit scellé introuvable');
     }
-    const price = item.prices[0];
+    const family = await this.languageFamily(item);
+    const requested = language?.trim() || defaultSealedLanguage(item.name, item.set?.language);
+    const selected =
+      family.find((entry) => entry.language === requested) ??
+      family.find((entry) => entry.id === item.id) ??
+      family[0];
+    const current =
+      selected?.id === item.id ? item : await this.loadDetail(selected?.id ?? item.id);
+    if (!current) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    const price = current.prices[0];
     return {
-      id: item.id,
-      name: item.name,
-      category: item.category,
-      cardmarketProductId: item.cardmarketProductId,
-      imageUrl: `/api/v1/sealed/${item.id}/image`,
-      set: item.set,
+      id: current.id,
+      name: current.name,
+      category: current.category,
+      cardmarketProductId: current.cardmarketProductId,
+      imageUrl: `/api/v1/sealed/${current.id}/image`,
+      set: current.set,
+      language: selected?.language ?? defaultSealedLanguage(current.name, current.set?.language),
+      languages: family.map((entry) => ({
+        language: entry.language,
+        id: entry.id,
+        market: entry.market,
+      })),
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
@@ -209,6 +227,60 @@ export class SealedService {
       })),
       languages: languages.map((row) => row.language),
     };
+  }
+
+  private async loadDetail(id: string) {
+    return this.prisma.sealedProduct.findUnique({
+      where: { id },
+      include: {
+        set: { select: { code: true, name: true, language: true } },
+        prices: {
+          where: { currency: 'EUR' },
+          orderBy: { capturedOn: 'desc' },
+          take: 1,
+        },
+      },
+    });
+  }
+
+  private async languageFamily(item: {
+    id: string;
+    name: string;
+    category: string;
+    set: { language: string } | null;
+  }) {
+    const key = sealedMatchKey(item.name, item.category);
+    const candidates = await this.prisma.sealedProduct.findMany({
+      where: { category: item.category },
+      select: {
+        id: true,
+        name: true,
+        category: true,
+        set: { select: { language: true } },
+        prices: {
+          where: { currency: 'EUR' },
+          orderBy: { capturedOn: 'desc' },
+          take: 1,
+          select: { market: true },
+        },
+      },
+    });
+    const family = new Map<string, { language: string; id: string; market: string | null }>();
+    for (const candidate of candidates) {
+      if (sealedMatchKey(candidate.name, candidate.category) !== key) {
+        continue;
+      }
+      const market = candidate.prices[0]?.market.toFixed(2) ?? null;
+      for (const language of sealedLanguages(candidate.name, candidate.set?.language)) {
+        if (!family.has(language) || candidate.id === item.id) {
+          family.set(language, { language, id: candidate.id, market });
+        }
+      }
+    }
+    const order = ['fr', 'en', 'it', 'ja', 'zh'];
+    return [...family.values()].sort(
+      (left, right) => order.indexOf(left.language) - order.indexOf(right.language),
+    );
   }
 
   private async matchingSetCodes(requested: string): Promise<string[]> {

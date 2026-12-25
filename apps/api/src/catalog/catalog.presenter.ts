@@ -44,6 +44,7 @@ export type CatalogCard = {
   };
   variants: CatalogVariant[];
   conditions: ConditionQuote[];
+  languages: Array<{ language: string; id: string }>;
 };
 
 type Amount = { toString(): string };
@@ -170,5 +171,6 @@ export function presentCard(
     },
     variants,
     conditions,
+    languages: [],
   };
 }

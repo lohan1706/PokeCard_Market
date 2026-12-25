@@ -327,7 +327,11 @@ export function SealedBrowser() {
                   />
                   <div>
                     <Link
-                      href={`/sealed/${item.id}`}
+                      href={
+                        language
+                          ? `/sealed/${item.id}?language=${encodeURIComponent(language)}`
+                          : `/sealed/${item.id}`
+                      }
                       className="font-medium text-sky-800 hover:underline"
                     >
                       {item.name}

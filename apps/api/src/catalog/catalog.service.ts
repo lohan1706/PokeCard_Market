@@ -81,7 +81,27 @@ export class CatalogService {
     if (!card) {
       throw new NotFoundException('Carte introuvable');
     }
-    return presentCard(card, await this.conditionQuotes());
+    const presented = presentCard(card, await this.conditionQuotes());
+    return {
+      ...presented,
+      languages: await this.cardLanguages(card.id, card.set.code, card.number),
+    };
+  }
+
+  private async cardLanguages(cardId: string, setCode: string, number: string) {
+    const sets = await this.prisma.set.findMany({
+      select: { code: true, name: true, language: true },
+    });
+    const codes = resolveSetCodes(sets, setCode);
+    const siblings = await this.prisma.card.findMany({
+      where: { number, set: { code: { in: codes.length > 0 ? codes : [setCode] } } },
+      select: { id: true, set: { select: { language: true } } },
+    });
+    const order = ['fr', 'en', 'it', 'ja', 'zh'];
+    const languages = siblings
+      .map((sibling) => ({ language: sibling.set.language, id: sibling.id }))
+      .sort((left, right) => order.indexOf(left.language) - order.indexOf(right.language));
+    return languages.length > 0 ? languages : [{ language: '', id: cardId }];
   }
 
   async history(id: string, variantCode?: string) {

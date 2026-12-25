@@ -61,7 +61,10 @@ export class SealedController {
 
   @Get(':id')
   @ApiOkResponse({ description: 'Détail d’un produit scellé' })
-  detail(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    return this.sealed.detail(id);
+  detail(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query('language') language?: string,
+  ) {
+    return this.sealed.detail(id, language?.trim() || undefined);
   }
 }

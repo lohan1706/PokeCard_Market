@@ -13,9 +13,9 @@ export function SealedFace({
   imageUrl: string | null;
   large?: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const size = large ? 'h-48 w-48' : 'h-24 w-24';
-  if (!imageUrl || failed) {
+  if (!imageUrl || failedSrc === imageUrl) {
     return (
       <div
         className={`flex ${size} shrink-0 items-center justify-center rounded-lg bg-slate-100 px-2 text-center text-xs font-medium text-slate-600`}
@@ -31,7 +31,7 @@ export function SealedFace({
       src={imageUrl}
       alt={`Photo de ${name}`}
       className={`${size} shrink-0 rounded-lg bg-slate-50 object-contain`}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(imageUrl)}
     />
   );
 }
