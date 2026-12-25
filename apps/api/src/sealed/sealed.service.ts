@@ -1,0 +1,83 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+
+export type SealedQuery = {
+  name?: string;
+  set?: string;
+  category?: string;
+  page: number;
+  pageSize: number;
+};
+
+@Injectable()
+export class SealedService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async list(query: SealedQuery) {
+    const where: Prisma.SealedProductWhereInput = {
+      ...(query.name ? { name: { contains: query.name, mode: 'insensitive' } } : {}),
+      ...(query.category ? { category: query.category } : {}),
+      ...(query.set ? { set: { code: query.set } } : {}),
+    };
+    const [total, items] = await Promise.all([
+      this.prisma.sealedProduct.count({ where }),
+      this.prisma.sealedProduct.findMany({
+        where,
+        orderBy: [{ name: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        include: {
+          set: { select: { code: true, name: true, language: true } },
+          prices: {
+            where: { currency: 'EUR' },
+            orderBy: { capturedOn: 'desc' },
+            take: 1,
+          },
+        },
+      }),
+    ]);
+
+    return {
+      items: items.map((item) => {
+        const price = item.prices[0];
+        return {
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          cardmarketProductId: item.cardmarketProductId,
+          set: item.set,
+          market: price ? price.market.toFixed(2) : null,
+          low: price?.low ? price.low.toFixed(2) : null,
+          currency: price ? 'EUR' : null,
+          priceBasis: price?.priceBasis ?? null,
+          capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
+          source: price ? 'Cardmarket' : null,
+        };
+      }),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      pageCount: total === 0 ? 0 : Math.ceil(total / query.pageSize),
+    };
+  }
+
+  async filters() {
+    const [categories, sets] = await Promise.all([
+      this.prisma.sealedProduct.findMany({
+        distinct: ['category'],
+        select: { category: true },
+        orderBy: { category: 'asc' },
+      }),
+      this.prisma.set.findMany({
+        where: { sealedProducts: { some: {} } },
+        select: { code: true, name: true, language: true },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+    return {
+      categories: categories.map((row) => row.category),
+      sets,
+    };
+  }
+}

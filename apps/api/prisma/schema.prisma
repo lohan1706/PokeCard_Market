@@ -91,11 +91,13 @@ model Set {
   logoUrl     String?
   symbolUrl   String?
   cardCount   Int?
+  cardmarketExpansionId Int?
   createdAt   DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
 
-  cards        Card[]
-  translations SetTranslation[]
+  cards          Card[]
+  sealedProducts SealedProduct[]
+  translations   SetTranslation[]
 
   @@index([language], map: "Set_language_idx")
 }
@@ -103,7 +105,7 @@ model Set {
 model Card {
   id            String   @id @default(uuid()) @db.Uuid
   setId         String   @db.Uuid
-  number        String   @db.VarChar(16)
+  number        String   @db.VarChar(32)
   name          String   @db.VarChar(200)
   rarity        String?  @db.VarChar(80)
   supertype     String?  @db.VarChar(40)
@@ -140,6 +142,7 @@ model CardVariant {
   id        String   @id @default(uuid()) @db.Uuid
   cardId    String   @db.Uuid
   variantId String   @db.Uuid
+  cardmarketProductId Int?
   imageUrl  String?
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
@@ -169,6 +172,8 @@ model PriceProvider {
 
   prices             Price[]
   priceHistory       PriceHistory[]
+  sealedPrices       SealedPrice[]
+  sealedPriceHistory SealedPriceHistory[]
   ingestionRuns      IngestionRun[]
   externalIdentities ExternalIdentity[]
   importRecords      ImportRecord[]
@@ -186,6 +191,7 @@ model Price {
   mid           Decimal? @db.Decimal(12, 2)
   high          Decimal? @db.Decimal(12, 2)
   capturedOn    DateTime @db.Date
+  priceBasis    String?  @db.VarChar(8)
   externalId    String?  @db.VarChar(128)
   sourceUrl     String?
   createdAt     DateTime @default(now()) @db.Timestamptz(6)
@@ -209,6 +215,7 @@ model PriceHistory {
   mid           Decimal? @db.Decimal(12, 2)
   high          Decimal? @db.Decimal(12, 2)
   capturedOn    DateTime @db.Date
+  priceBasis    String?  @db.VarChar(8)
   externalId    String?  @db.VarChar(128)
   sourceUrl     String?
   isCorrected   Boolean  @default(false)
@@ -221,6 +228,64 @@ model PriceHistory {
   @@unique([cardVariantId, providerId, currency, conditionCode, capturedOn], map: "PriceHistory_variant_provider_ccy_cond_day_key")
   @@index([cardVariantId, currency, capturedOn(sort: Desc)])
   @@index([providerId, capturedOn])
+}
+
+model SealedProduct {
+  id                   String   @id @default(uuid()) @db.Uuid
+  cardmarketProductId  Int      @unique
+  name                 String   @db.VarChar(200)
+  category             String   @db.VarChar(80)
+  expansionId          Int?
+  setId                String?  @db.Uuid
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+
+  set          Set?                 @relation(fields: [setId], references: [id], onDelete: SetNull)
+  prices       SealedPrice[]
+  priceHistory SealedPriceHistory[]
+
+  @@index([setId])
+  @@index([category])
+  @@index([name(ops: raw("gin_trgm_ops"))], map: "SealedProduct_name_trgm_idx", type: Gin)
+}
+
+model SealedPrice {
+  id              String   @id @default(uuid()) @db.Uuid
+  sealedProductId String   @db.Uuid
+  providerId      String   @db.Uuid
+  currency        String   @db.Char(3)
+  market          Decimal  @db.Decimal(12, 2)
+  low             Decimal? @db.Decimal(12, 2)
+  mid             Decimal? @db.Decimal(12, 2)
+  priceBasis      String   @db.VarChar(8)
+  capturedOn      DateTime @db.Date
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  sealedProduct SealedProduct @relation(fields: [sealedProductId], references: [id], onDelete: Cascade)
+  provider      PriceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@unique([sealedProductId, providerId, currency])
+}
+
+model SealedPriceHistory {
+  id              String   @id @default(uuid()) @db.Uuid
+  sealedProductId String   @db.Uuid
+  providerId      String   @db.Uuid
+  currency        String   @db.Char(3)
+  market          Decimal  @db.Decimal(12, 2)
+  low             Decimal? @db.Decimal(12, 2)
+  mid             Decimal? @db.Decimal(12, 2)
+  priceBasis      String   @db.VarChar(8)
+  capturedOn      DateTime @db.Date
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  sealedProduct SealedProduct @relation(fields: [sealedProductId], references: [id], onDelete: Cascade)
+  provider      PriceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@unique([sealedProductId, providerId, currency, capturedOn])
+  @@index([sealedProductId, capturedOn(sort: Desc)])
 }
 
 model Condition {

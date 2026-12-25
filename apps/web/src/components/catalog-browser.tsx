@@ -101,7 +101,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             key={query.name}
             defaultValue={query.name}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            placeholder="Lumisprite, 186…"
+            placeholder="Dracaufeu, 4…"
           />
         </div>
         <Select

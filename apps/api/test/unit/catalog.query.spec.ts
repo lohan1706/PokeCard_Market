@@ -94,7 +94,7 @@ describe('presentCard', () => {
     expect(card.variants[0]?.source).toBe('Jeu de démonstration');
   });
 
-  it('keeps a USD price ahead of an earlier EUR row and falls back when USD is absent', () => {
+  it('keeps a EUR price ahead of a USD row and falls back when EUR is absent', () => {
     const shared = {
       id: 'card-2',
       name: 'Élektek',
@@ -140,7 +140,7 @@ describe('presentCard', () => {
         },
       ],
     });
-    expect(withUsd.market).toEqual({ amount: '9.71', currency: 'USD' });
+    expect(withUsd.market).toEqual({ amount: '9.91', currency: 'EUR' });
     expect(withUsd.imageUrl).toBe('https://assets.tcgdex.net/fr/base/base1/20/high.webp');
 
     const eurOnly = presentCard({

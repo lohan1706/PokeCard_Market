@@ -7,6 +7,7 @@ import { parseEnv } from './config/env.schema';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthModule } from './health/health.module';
 import { IngestionModule } from './ingestion/ingestion.module';
+import { SealedModule } from './sealed/sealed.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -23,6 +24,7 @@ import { PrismaModule } from './prisma/prisma.module';
     DashboardModule,
     AdminModule,
     IngestionModule,
+    SealedModule,
   ],
 })
 export class AppModule {}

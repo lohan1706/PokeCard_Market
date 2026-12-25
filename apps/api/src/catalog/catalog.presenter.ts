@@ -13,6 +13,7 @@ export type CatalogVariant = {
   currency: string | null;
   capturedOn: string | null;
   source: string | null;
+  priceBasis: string | null;
 };
 
 export type CatalogCard = {
@@ -44,6 +45,7 @@ export type CatalogPriceRow = {
   high: Amount | null;
   currency: string;
   capturedOn: Date;
+  priceBasis?: string | null;
   provider: { code: string; name: string };
 };
 
@@ -88,8 +90,8 @@ export function formatDay(value: Date | null): string | null {
 }
 
 function preferredPrice(prices: CatalogPriceRow[]): CatalogPriceRow | undefined {
-  const usd = prices.filter((price) => price.currency.trim() === 'USD');
-  const pool = usd.length > 0 ? usd : prices;
+  const eur = prices.filter((price) => price.currency.trim() === 'EUR');
+  const pool = eur.length > 0 ? eur : prices;
   return pool[0];
 }
 
@@ -106,14 +108,15 @@ export function presentCard(card: CatalogCardRow): CatalogCard {
       currency: price?.currency.trim() ?? null,
       capturedOn: formatDay(price?.capturedOn ?? null),
       source: price?.provider.name ?? null,
+      priceBasis: price?.priceBasis ?? null,
     };
   });
 
   const priced = variants
     .filter((variant) => variant.market !== null && variant.currency)
     .sort((left, right) => Number(left.market) - Number(right.market));
-  const usd = priced.filter((variant) => variant.currency === 'USD');
-  const lowest = (usd.length > 0 ? usd : priced)[0];
+  const eur = priced.filter((variant) => variant.currency === 'EUR');
+  const lowest = (eur.length > 0 ? eur : priced)[0];
 
   return {
     id: card.id,

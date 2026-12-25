@@ -95,6 +95,13 @@ export function CardDetail({ id }: { id: string }) {
                         <span className="mt-1 block text-xs font-normal text-slate-500">
                           Relevé du {variant.capturedOn}
                           {variant.source ? ` · ${variant.source}` : ''}
+                          {variant.priceBasis === 'TREND'
+                            ? ' · trend'
+                            : variant.priceBasis === 'AVG'
+                              ? ' · moyenne'
+                              : variant.priceBasis === 'LOW'
+                                ? ' · prix bas'
+                                : ''}
                         </span>
                       ) : null}
                     </span>

@@ -16,7 +16,7 @@ Le frontend appelle l’API en same-origin. `API_INTERNAL_URL` désigne NestJS d
 
 Le démarrage valide `DATABASE_URL`, `API_PORT` et `WEB_ORIGIN`. Prisma est branché avec l’adaptateur PostgreSQL. `GET /api/v1/health` exécute `SELECT 1` et répond `503` si la base est injoignable.
 
-`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Les modules encore absents : `users`, `collection`, `watchlist`, `alerts`.
+`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `sealed` expose les produits scellés et leur prix de référence. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Les modules encore absents : `users`, `collection`, `watchlist`, `alerts`.
 
 ## Données
 
@@ -61,4 +61,4 @@ Le détail est dans `DATA_INGESTION.md` et `DATA_SOURCES.md`. Le worker reste in
 
 ## Hors périmètre
 
-Collection, watchlist, alertes, import massif et synchronisation planifiée restent à développer.
+Collection, watchlist, alertes et synchronisation planifiée restent à développer. Le catalogue affiché vient du seed réel, pas d’un import PokéCardex.

@@ -2,10 +2,10 @@ import { Prisma } from '../generated/prisma/client';
 import type { CatalogQuery } from './catalog.query';
 import { likePattern } from './catalog.query';
 
-const MIN_USD_PRICE = Prisma.sql`(
+const MIN_EUR_PRICE = Prisma.sql`(
   SELECT MIN(p.market)
   FROM "CardVariant" cv
-  JOIN "Price" p ON p."cardVariantId" = cv.id AND p.currency = 'USD'
+  JOIN "Price" p ON p."cardVariantId" = cv.id AND p.currency = 'EUR'
   WHERE cv."cardId" = c.id
 )`;
 
@@ -50,7 +50,7 @@ export function catalogOrderSql(query: CatalogQuery): Prisma.Sql {
     case 'release':
       return Prisma.sql`s."releaseDate" ${direction} NULLS LAST, c.number ASC`;
     case 'price':
-      return Prisma.sql`${MIN_USD_PRICE} ${direction} NULLS LAST, c.name ASC`;
+      return Prisma.sql`${MIN_EUR_PRICE} ${direction} NULLS LAST, c.name ASC`;
     default:
       return Prisma.sql`c.name ${direction}, c.number ASC`;
   }
