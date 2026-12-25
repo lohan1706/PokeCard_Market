@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -59,6 +59,60 @@ export class SealedService {
       pageSize: query.pageSize,
       total,
       pageCount: total === 0 ? 0 : Math.ceil(total / query.pageSize),
+    };
+  }
+
+  async detail(id: string) {
+    const item = await this.prisma.sealedProduct.findUnique({
+      where: { id },
+      include: {
+        set: { select: { code: true, name: true, language: true } },
+        prices: {
+          where: { currency: 'EUR' },
+          orderBy: { capturedOn: 'desc' },
+          take: 1,
+        },
+      },
+    });
+    if (!item) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    const price = item.prices[0];
+    return {
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      cardmarketProductId: item.cardmarketProductId,
+      set: item.set,
+      market: price ? price.market.toFixed(2) : null,
+      currency: price ? 'EUR' : null,
+      capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
+    };
+  }
+
+  async history(id: string) {
+    const item = await this.prisma.sealedProduct.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        priceHistory: {
+          where: { currency: 'EUR', provider: { code: 'CARDMARKET' } },
+          orderBy: { capturedOn: 'asc' },
+          select: { capturedOn: true, market: true, priceBasis: true },
+        },
+      },
+    });
+    if (!item) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    return {
+      sealedId: item.id,
+      currency: 'EUR',
+      points: item.priceHistory.map((point) => ({
+        date: point.capturedOn.toISOString().slice(0, 10),
+        amount: point.market.toFixed(2),
+        basis: point.priceBasis,
+      })),
     };
   }
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { formatMarket, isCatalogCard, type CatalogCard } from '@/lib/catalog';
 import { CardFace } from './card-face';
+import { PriceChart } from './price-chart';
 
 export function CardDetail({ id }: { id: string }) {
   const [snapshot, setSnapshot] = useState<{
@@ -12,6 +13,11 @@ export function CardDetail({ id }: { id: string }) {
     status: 'loading' | 'error' | 'missing' | 'ready';
     card: CatalogCard | null;
   }>({ id, status: 'loading', card: null });
+  const [history, setHistory] = useState<{
+    id: string;
+    variant: string;
+    points: Array<{ date: string; amount: string }>;
+  } | null>(null);
 
   if (snapshot.id !== id) {
     setSnapshot({ id, status: 'loading', card: null });
@@ -42,6 +48,39 @@ export function CardDetail({ id }: { id: string }) {
       });
     return () => controller.abort();
   }, [id]);
+
+  const historyVariant =
+    snapshot.card?.variants.find((variant) => variant.market)?.code ??
+    snapshot.card?.variants[0]?.code ??
+    '';
+
+  useEffect(() => {
+    if (snapshot.status !== 'ready' || !historyVariant) {
+      return;
+    }
+    const controller = new AbortController();
+    fetch(buildApiUrl(`/cards/${id}/history?variant=${encodeURIComponent(historyVariant)}`), {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error('history request failed');
+        }
+        const body = (await response.json()) as {
+          variants: Array<{ code: string; points: Array<{ date: string; amount: string }> }>;
+        };
+        const series = body.variants.find((variant) => variant.code === historyVariant);
+        setHistory({ id, variant: historyVariant, points: series?.points ?? [] });
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        setHistory({ id, variant: historyVariant, points: [] });
+      });
+    return () => controller.abort();
+  }, [id, historyVariant, snapshot.status]);
 
   return (
     <div className="mt-8">
@@ -122,6 +161,20 @@ export function CardDetail({ id }: { id: string }) {
                   </li>
                 ))}
               </ul>
+            )}
+            <p className="mt-8 text-sm font-medium tracking-wide text-slate-500 uppercase">
+              Historique du prix
+            </p>
+            <p className="mt-2 text-sm text-slate-600">
+              Courbe du prix de référence Cardmarket, tous états confondus
+              {historyVariant ? ` · ${historyVariant}` : ''}.
+            </p>
+            {history?.id === id ? (
+              <PriceChart points={history.points} />
+            ) : (
+              <p role="status" className="mt-3 text-slate-600">
+                Chargement de l’historique
+              </p>
             )}
           </section>
         </div>

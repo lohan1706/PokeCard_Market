@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { catalogQueryFromParams } from '@/lib/catalog';
 
@@ -16,7 +17,10 @@ export default async function CardsPage({
       <p className="mt-3 max-w-2xl text-slate-600">
         Extensions internationales en français et extensions japonaises. Le prix de référence
         Cardmarket mélange tous les états. Choisissez un état pour voir une estimation selon
-        l’échelle Cardmarket. Les images restent hébergées par TCGdex.
+        l’échelle Cardmarket. Les images restent hébergées par TCGdex.{' '}
+        <Link href="/sealed" className="font-medium text-sky-800 hover:underline">
+          Voir les blisters, ETB et coffrets
+        </Link>
       </p>
       <CatalogBrowser query={query} />
     </main>

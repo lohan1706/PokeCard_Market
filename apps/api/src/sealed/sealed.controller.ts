@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator';
 import { SealedService } from './sealed.service';
@@ -33,5 +33,17 @@ export class SealedController {
   @ApiOkResponse({ description: 'Filtres des produits scellés' })
   filters() {
     return this.sealed.filters();
+  }
+
+  @Get(':id/history')
+  @ApiOkResponse({ description: 'Historique quotidien du prix Cardmarket' })
+  history(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.sealed.history(id);
+  }
+
+  @Get(':id')
+  @ApiOkResponse({ description: 'Détail d’un produit scellé' })
+  detail(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.sealed.detail(id);
   }
 }
