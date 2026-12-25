@@ -6,6 +6,10 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
     await expect(page.getByText(/\d+ cartes/)).toBeVisible();
 
+    await page.getByRole('combobox', { name: 'Extension' }).click();
+    await expect(page.getByRole('option').first()).toBeVisible();
+    expect(await page.getByRole('option').count()).toBeGreaterThan(100);
+    await expect(page.getByRole('option', { name: 'Vivid Voltage' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Extension' }).fill('151');
     await expect(page.getByRole('option', { name: '151' })).toHaveCount(1);
     await page.getByRole('option', { name: '151' }).click();
@@ -20,8 +24,11 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Abra' })).toBeVisible();
     await expect(page.getByText('EN').first()).toBeVisible();
     await page.getByLabel('Langue').selectOption('fr');
+    await expect(page).toHaveURL(/language=fr/);
+    await expect(page.getByText(/\d+ cartes/)).toBeVisible();
     await page.getByRole('textbox', { name: 'Nom' }).fill('Dracaufeu');
     await page.getByRole('combobox', { name: 'Extension' }).fill('Set de Base');
+    await expect(page.getByRole('option', { name: 'Set de Base' })).toBeVisible();
     await page.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/set=base1/);
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();

@@ -23,6 +23,8 @@ describe('set grouping', () => {
     expect(grouped.filter((set) => set.name === '151' || set.code === 'sv03.5')).toHaveLength(1);
     expect(expansion?.name).toBe('151');
     expect(expansion?.languages).toEqual(['en', 'fr', 'it', 'ja', 'zh']);
+    expect(expansion?.labels.fr).toBe('151');
+    expect(expansion?.labels.ja).toBe('ポケモンカード151');
   });
 
   it('resolves every language code of 151 from the canonical key', () => {

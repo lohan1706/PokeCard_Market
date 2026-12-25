@@ -49,7 +49,13 @@ export type CatalogPage = {
 };
 
 export type CatalogFilters = {
-  sets: Array<{ code: string; name: string; languages: string[]; names: string[] }>;
+  sets: Array<{
+    code: string;
+    name: string;
+    languages: string[];
+    names: string[];
+    labels?: Record<string, string>;
+  }>;
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;

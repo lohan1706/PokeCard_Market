@@ -83,13 +83,19 @@ export function SearchSelect({
   const [draft, setDraft] = useState<string | null>(null);
   const [seenValue, setSeenValue] = useState(value);
   const [open, setOpen] = useState(false);
+  const [filtering, setFiltering] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   if (seenValue !== value) {
     setSeenValue(value);
     setDraft(null);
   }
   const text = draft ?? selectedLabel;
-  const matches = useMemo(() => rankSearchOptions(options, text).slice(0, 12), [options, text]);
+  const matches = useMemo(() => {
+    if (!filtering) {
+      return [...options].sort((left, right) => left.label.localeCompare(right.label, 'fr'));
+    }
+    return rankSearchOptions(options, text);
+  }, [filtering, options, text]);
 
   function choose(next: string) {
     onChange(next);
@@ -132,11 +138,13 @@ export function SearchSelect({
         placeholder={placeholder}
         onFocus={(event) => {
           setDraft(text);
+          setFiltering(false);
           setOpen(true);
           event.currentTarget.select();
         }}
         onChange={(event) => {
           setDraft(event.target.value);
+          setFiltering(true);
           setOpen(true);
           setActiveIndex(0);
         }}
@@ -167,7 +175,7 @@ export function SearchSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
         >
           <li>
             <button

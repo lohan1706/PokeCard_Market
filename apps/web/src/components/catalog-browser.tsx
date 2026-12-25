@@ -25,12 +25,14 @@ const SORTS = [
   { value: 'price', label: 'Prix' },
 ];
 
-function setOptions(filters: CatalogFilters | null): SearchOption[] {
-  return (filters?.sets ?? []).map((set) => ({
-    value: set.code,
-    label: set.name,
-    keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
-  }));
+function setOptions(filters: CatalogFilters | null, language: string): SearchOption[] {
+  return (filters?.sets ?? [])
+    .filter((set) => !language || set.languages.includes(language))
+    .map((set) => ({
+      value: set.code,
+      label: (language && set.labels?.[language]) || set.name,
+      keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+    }));
 }
 
 export function CatalogBrowser({ query }: { query: CatalogQuery }) {
@@ -95,7 +97,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   const view = catalogView({ status: snapshot.status, count: snapshot.page?.items.length ?? 0 });
   const page = snapshot.page;
   const filters = snapshot.filters;
-  const extensions = setOptions(filters);
+  const extensions = setOptions(filters, query.language);
   const rarities = (filters?.rarities ?? []).map((rarity) => ({ value: rarity, label: rarity }));
   const variants = (filters?.variants ?? []).map((variant) => ({
     value: variant.code,
@@ -117,7 +119,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
           const language = String(form.get('language') ?? '');
-          const nextSets = setOptions(filters);
+          const nextSets = setOptions(filters, language);
           changeFilter({
             name: String(form.get('name') ?? ''),
             language,
@@ -169,7 +171,11 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             name="language"
             value={query.language}
             onChange={(event) => {
-              changeFilter({ language: event.target.value });
+              const language = event.target.value;
+              const allowed = setOptions(filters, language);
+              const set =
+                query.set && allowed.some((option) => option.value === query.set) ? query.set : '';
+              changeFilter({ language, set });
             }}
             className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
           >

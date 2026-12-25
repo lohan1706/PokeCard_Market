@@ -152,6 +152,7 @@ export class SealedService {
         name: set.name,
         languages: set.languages,
         names: set.names,
+        labels: set.labels,
       })),
       languages: languages.map((row) => row.language),
     };

@@ -9,6 +9,7 @@ export type GroupedSet = {
   name: string;
   languages: string[];
   names: string[];
+  labels: Record<string, string>;
   codes: string[];
 };
 
@@ -101,6 +102,7 @@ export function groupSets(sets: SetRecord[]): GroupedSet[] {
       name: preferredName(members),
       languages: [...new Set(members.map((set) => set.language))].sort(),
       names: [...new Set(members.map((set) => set.name))],
+      labels: Object.fromEntries(members.map((set) => [set.language, set.name])),
       codes: members.map((set) => set.code),
     }))
     .sort((left, right) => left.name.localeCompare(right.name, 'fr'));
