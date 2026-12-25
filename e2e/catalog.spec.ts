@@ -16,12 +16,18 @@ test.describe('catalog', () => {
     await expect(page.getByText('349.06 €', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('PO · Poor').first()).toBeVisible();
     await expect(page.getByText('69.81 €').first()).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Courbe du prix' })).toBeVisible();
 
     await page.goto('/sealed');
     await expect(page.getByRole('heading', { name: 'Produits scellés' })).toBeVisible();
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
-    await page.getByLabel('Catégorie').selectOption('Pokémon Booster');
-    await expect(page.getByText(/Booster/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'ETB' }).click();
+    await expect(page.getByText(/\d+ produits/)).toBeVisible();
+    await page
+      .getByRole('link', { name: /Elite Trainer Box|ETB/ })
+      .first()
+      .click();
+    await expect(page.getByRole('img', { name: 'Courbe du prix' })).toBeVisible();
 
     await page.goto('/cards?name=zzzz-introuvable');
     await expect(page.getByText('Aucune carte ne correspond à cette recherche.')).toBeVisible();

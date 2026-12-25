@@ -23,6 +23,15 @@ export class CatalogController {
     return this.catalog.filters();
   }
 
+  @Get(':id/history')
+  @ApiOkResponse({ description: 'Historique quotidien du prix Cardmarket' })
+  history(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query('variant') variant?: string,
+  ) {
+    return this.catalog.history(id, variant?.trim() || undefined);
+  }
+
   @Get(':id')
   @ApiOkResponse({ description: 'Détail d’une carte' })
   detail(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {

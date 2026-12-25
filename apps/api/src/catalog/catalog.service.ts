@@ -76,6 +76,40 @@ export class CatalogService {
     return presentCard(card, await this.conditionQuotes());
   }
 
+  async history(id: string, variantCode?: string) {
+    const card = await this.prisma.card.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        variants: {
+          select: {
+            variant: { select: { code: true, name: true } },
+            priceHistory: {
+              where: { currency: 'EUR', provider: { code: 'CARDMARKET' } },
+              orderBy: { capturedOn: 'asc' },
+              select: { capturedOn: true, market: true, priceBasis: true },
+            },
+          },
+        },
+      },
+    });
+    if (!card) {
+      throw new NotFoundException('Carte introuvable');
+    }
+    const variants = card.variants
+      .filter((variant) => !variantCode || variant.variant.code === variantCode)
+      .map((variant) => ({
+        code: variant.variant.code,
+        name: variant.variant.name,
+        points: variant.priceHistory.map((point) => ({
+          date: point.capturedOn.toISOString().slice(0, 10),
+          amount: point.market.toFixed(2),
+          basis: point.priceBasis,
+        })),
+      }));
+    return { cardId: card.id, currency: 'EUR', variants };
+  }
+
   async filters(): Promise<CatalogFilters> {
     const [sets, rarities, languages, variants, conditions] = await Promise.all([
       this.prisma.set.findMany({

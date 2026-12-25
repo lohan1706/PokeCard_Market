@@ -1,7 +1,24 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'Pokémon Blisters': 'Blisters',
+  'Pokémon Elite Trainer Boxes': 'ETB',
+  'Pokémon Box Set': 'Coffrets',
+  'Pokémon Booster': 'Boosters',
+  'Pokémon Display': 'Displays',
+  'Pokémon Tins': 'Pokébox',
+  'Pokémon Theme Decks': 'Decks',
+  'Pokémon Trainer Kits': 'Kits dresseur',
+  'PCG Set': 'Sets PCG',
+};
+
+function categoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
 
 type SealedItem = {
   id: string;
@@ -125,7 +142,7 @@ export function SealedBrowser() {
             <option value="">Toutes</option>
             {filters?.categories.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {categoryLabel(item)}
               </option>
             ))}
           </select>
@@ -153,6 +170,32 @@ export function SealedBrowser() {
         </button>
       </form>
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setCategory('');
+            setPage(1);
+          }}
+          className={`rounded-full px-3 py-1 text-sm ${category === '' ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
+        >
+          Tous
+        </button>
+        {(filters?.categories ?? []).map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => {
+              setCategory(item);
+              setPage(1);
+            }}
+            className={`rounded-full px-3 py-1 text-sm ${category === item ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
+          >
+            {categoryLabel(item)}
+          </button>
+        ))}
+      </div>
+
       {status === 'loading' ? (
         <p role="status" className="mt-8 text-slate-600">
           Chargement des produits scellés
@@ -170,9 +213,14 @@ export function SealedBrowser() {
             {data.items.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3">
                 <div>
-                  <p className="font-medium">{item.name}</p>
+                  <Link
+                    href={`/sealed/${item.id}`}
+                    className="font-medium text-sky-800 hover:underline"
+                  >
+                    {item.name}
+                  </Link>
                   <p className="text-sm text-slate-500">
-                    {item.category}
+                    {categoryLabel(item.category)}
                     {item.set ? ` · ${item.set.name}` : ''}
                   </p>
                 </div>
