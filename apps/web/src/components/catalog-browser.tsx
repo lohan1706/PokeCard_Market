@@ -14,6 +14,7 @@ import {
   type CatalogQuery,
 } from '@/lib/catalog';
 import { CardFace } from './card-face';
+import { SearchSelect } from './search-select';
 
 const SORTS = [
   { value: 'name', label: 'Nom' },
@@ -104,28 +105,34 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             placeholder="Dracaufeu, 4…"
           />
         </div>
-        <Select
+        <SearchSelect
           label="Extension"
           value={query.set}
           onChange={(set) => changeFilter({ set })}
-          options={(filters?.sets ?? []).map((set) => ({ value: set.code, label: set.name }))}
+          placeholder="151, Set de Base…"
+          options={(filters?.sets ?? []).map((set) => ({
+            value: set.code,
+            label: set.name,
+            keywords: set.code,
+          }))}
         />
-        <Select
+        <SearchSelect
           label="Rareté"
           value={query.rarity}
           onChange={(rarity) => changeFilter({ rarity })}
           options={(filters?.rarities ?? []).map((rarity) => ({ value: rarity, label: rarity }))}
         />
-        <Select
+        <SearchSelect
           label="Langue"
           value={query.language}
           onChange={(language) => changeFilter({ language })}
           options={(filters?.languages ?? []).map((language) => ({
             value: language,
-            label: language,
+            label: LANGUAGE_LABELS[language] ?? language,
+            keywords: language,
           }))}
         />
-        <Select
+        <SearchSelect
           label="Variante"
           value={query.variant}
           onChange={(variant) => changeFilter({ variant })}
@@ -134,7 +141,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             label: variant.name,
           }))}
         />
-        <Select
+        <SearchSelect
           label="État"
           value={query.condition}
           onChange={(condition) => changeFilter({ condition })}
@@ -247,36 +254,10 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   );
 }
 
-function Select({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: Array<{ value: string; label: string }>;
-}) {
-  const id = `catalog-filter-${label}`;
-  return (
-    <div>
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-      >
-        <option value="">Toutes</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
+const LANGUAGE_LABELS: Record<string, string> = {
+  fr: 'Français',
+  en: 'Anglais',
+  it: 'Italien',
+  ja: 'Japonais',
+  zh: 'Chinois',
+};

@@ -7,7 +7,10 @@ test.describe('catalog', () => {
     await expect(page.getByText(/\d+ cartes/)).toBeVisible();
 
     await page.getByRole('textbox', { name: 'Nom' }).fill('Dracaufeu');
-    await page.getByLabel('Extension').selectOption({ label: 'Set de Base' });
+    await page.getByRole('combobox', { name: 'Extension' }).fill('15');
+    await expect(page.getByRole('option', { name: '151' }).first()).toBeVisible();
+    await page.getByRole('combobox', { name: 'Extension' }).fill('Set de Base');
+    await page.getByRole('option', { name: 'Set de Base' }).click();
     await page.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();
     await page.getByRole('link', { name: /Dracaufeu/ }).click();
