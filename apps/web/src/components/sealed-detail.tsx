@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { PriceChart } from './price-chart';
+import { SealedFace } from './sealed-face';
 
 type SealedItem = {
   id: string;
@@ -12,6 +13,8 @@ type SealedItem = {
   market: string | null;
   currency: string | null;
   capturedOn: string | null;
+  imageUrl: string | null;
+  fallbackImageUrl: string | null;
   set: { name: string } | null;
 };
 
@@ -77,11 +80,21 @@ export function SealedDetail({ id }: { id: string }) {
       ) : null}
       {status === 'ready' && item ? (
         <section className="mt-6">
-          <h1 className="text-4xl font-semibold tracking-tight">{item.name}</h1>
-          <p className="mt-3 text-slate-600">
-            {item.category}
-            {item.set ? ` · ${item.set.name}` : ''}
-          </p>
+          <div className="flex items-start gap-5">
+            <SealedFace
+              name={item.name}
+              category={item.category}
+              imageUrl={item.imageUrl}
+              fallbackImageUrl={item.fallbackImageUrl}
+            />
+            <div>
+              <h1 className="text-4xl font-semibold tracking-tight">{item.name}</h1>
+              <p className="mt-3 text-slate-600">
+                {item.category}
+                {item.set ? ` · ${item.set.name}` : ''}
+              </p>
+            </div>
+          </div>
           <p className="mt-4 text-2xl font-semibold">
             {item.market ? `${item.market} €` : 'Prix indisponible'}
           </p>

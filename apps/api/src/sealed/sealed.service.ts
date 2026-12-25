@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { groupSets, resolveSetCodes } from '../catalog/set-group';
+import { setLogoFromCardImage } from './sealed-image';
 
 export type SealedQuery = {
   name?: string;
@@ -38,7 +39,19 @@ export class SealedService {
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
         include: {
-          set: { select: { code: true, name: true, language: true } },
+          set: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              language: true,
+              cards: {
+                where: { imageUrl: { not: null } },
+                select: { imageUrl: true },
+                take: 1,
+              },
+            },
+          },
           prices: {
             where: { currency: 'EUR' },
             orderBy: { capturedOn: 'desc' },
@@ -51,12 +64,17 @@ export class SealedService {
     return {
       items: items.map((item) => {
         const price = item.prices[0];
+        const cardImage = item.set?.cards[0]?.imageUrl ?? null;
         return {
           id: item.id,
           name: item.name,
           category: item.category,
           cardmarketProductId: item.cardmarketProductId,
-          set: item.set,
+          imageUrl: setLogoFromCardImage(cardImage),
+          fallbackImageUrl: cardImage,
+          set: item.set
+            ? { code: item.set.code, name: item.set.name, language: item.set.language }
+            : null,
           market: price ? price.market.toFixed(2) : null,
           low: price?.low ? price.low.toFixed(2) : null,
           currency: price ? 'EUR' : null,
@@ -76,7 +94,18 @@ export class SealedService {
     const item = await this.prisma.sealedProduct.findUnique({
       where: { id },
       include: {
-        set: { select: { code: true, name: true, language: true } },
+        set: {
+          select: {
+            code: true,
+            name: true,
+            language: true,
+            cards: {
+              where: { imageUrl: { not: null } },
+              select: { imageUrl: true },
+              take: 1,
+            },
+          },
+        },
         prices: {
           where: { currency: 'EUR' },
           orderBy: { capturedOn: 'desc' },
@@ -88,12 +117,17 @@ export class SealedService {
       throw new NotFoundException('Produit scellé introuvable');
     }
     const price = item.prices[0];
+    const cardImage = item.set?.cards[0]?.imageUrl ?? null;
     return {
       id: item.id,
       name: item.name,
       category: item.category,
       cardmarketProductId: item.cardmarketProductId,
-      set: item.set,
+      imageUrl: setLogoFromCardImage(cardImage),
+      fallbackImageUrl: cardImage,
+      set: item.set
+        ? { code: item.set.code, name: item.set.name, language: item.set.language }
+        : null,
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
@@ -127,7 +161,7 @@ export class SealedService {
   }
 
   async filters() {
-    const [categories, sets, languages] = await Promise.all([
+    const [categories, sets, languages, links] = await Promise.all([
       this.prisma.sealedProduct.findMany({
         distinct: ['category'],
         select: { category: true },
@@ -144,15 +178,50 @@ export class SealedService {
         select: { language: true },
         orderBy: { language: 'asc' },
       }),
+      this.prisma.sealedProduct.findMany({
+        where: { setId: { not: null } },
+        select: {
+          category: true,
+          set: { select: { code: true, language: true } },
+        },
+      }),
     ]);
+    const grouped = groupSets(sets);
+    const groupBySetCode = new Map<string, string>();
+    for (const group of grouped) {
+      for (const code of group.codes) {
+        groupBySetCode.set(code, group.code);
+      }
+    }
+    const categoriesByCode = new Map<string, Record<string, Set<string>>>();
+    for (const link of links) {
+      if (!link.set) {
+        continue;
+      }
+      const groupCode = groupBySetCode.get(link.set.code);
+      if (!groupCode) {
+        continue;
+      }
+      const byLanguage = categoriesByCode.get(groupCode) ?? {};
+      const current = byLanguage[link.set.language] ?? new Set<string>();
+      current.add(link.category);
+      byLanguage[link.set.language] = current;
+      categoriesByCode.set(groupCode, byLanguage);
+    }
     return {
       categories: categories.map((row) => row.category),
-      sets: groupSets(sets).map((set) => ({
+      sets: grouped.map((set) => ({
         code: set.code,
         name: set.name,
         languages: set.languages,
         names: set.names,
         labels: set.labels,
+        categoriesByLanguage: Object.fromEntries(
+          Object.entries(categoriesByCode.get(set.code) ?? {}).map(([language, values]) => [
+            language,
+            [...values].sort(),
+          ]),
+        ),
       })),
       languages: languages.map((row) => row.language),
     };

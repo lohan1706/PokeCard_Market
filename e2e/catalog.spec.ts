@@ -57,8 +57,18 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
     await page.goto('/sealed');
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
+    await expect(page.getByRole('img', { name: /Visuel de/ }).first()).toBeVisible();
+    await page.getByRole('combobox', { name: 'Extension' }).fill('Aquapolis');
+    await page.getByRole('option', { name: 'Aquapolis' }).click();
+    await expect(page.getByRole('button', { name: 'ETB' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Tous' }).click();
+    await page.getByRole('combobox', { name: 'Extension' }).click();
+    await page.getByRole('listbox').getByRole('button', { name: 'Toutes' }).click();
     await page.getByRole('button', { name: 'ETB' }).click();
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
+    await page.getByRole('combobox', { name: 'Extension' }).click();
+    await expect(page.getByRole('option', { name: 'Aquapolis' })).toHaveCount(0);
+    await page.getByRole('option', { name: '151' }).click();
     await page
       .getByRole('link', { name: /Elite Trainer Box|ETB/ })
       .first()
