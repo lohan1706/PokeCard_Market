@@ -9,7 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const OUT = path.join(ROOT, 'prisma/data/real-catalog.json.gz');
+const OUT = process.env.CATALOG_OUT ?? path.join(ROOT, 'prisma/data/real-catalog.json.gz');
 const CACHE = process.env.CATALOG_CACHE ?? '/tmp/pcm-data';
 
 const CARDMARKET_FILES = {
@@ -218,9 +218,17 @@ async function download(url, file) {
 async function ensureSources() {
   await mkdir(CACHE, { recursive: true });
   const dbDir = path.join(CACHE, 'cards-database-master');
-  try {
-    await readdir(dbDir);
-  } catch {
+  const refreshDatabase = process.env.CATALOG_REFRESH === 'true';
+  let databaseReady = false;
+  if (!refreshDatabase) {
+    try {
+      await readdir(dbDir);
+      databaseReady = true;
+    } catch {
+      databaseReady = false;
+    }
+  }
+  if (!databaseReady) {
     const archive = path.join(CACHE, 'cards-database.tar.gz');
     await download(
       'https://codeload.github.com/tcgdex/cards-database/tar.gz/refs/heads/master',
@@ -230,13 +238,18 @@ async function ensureSources() {
     const { promisify } = await import('node:util');
     await promisify(execFile)('tar', ['-xzf', archive, '-C', CACHE]);
   }
+  const refresh = process.env.CATALOG_REFRESH === 'true';
   for (const [name, url] of Object.entries(CARDMARKET_FILES)) {
     const file = path.join(CACHE, `${name}.json`);
-    try {
-      await readFile(file);
-    } catch {
-      await download(url, file);
+    if (!refresh) {
+      try {
+        await readFile(file);
+        continue;
+      } catch {
+        // Le fichier absent est retéléchargé.
+      }
     }
+    await download(url, file);
   }
   return dbDir;
 }

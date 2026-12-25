@@ -29,7 +29,12 @@ docker compose up --build
 - OpenAPI : http://localhost:3001/api/docs
 - PostgreSQL : `localhost:5432`
 
-Le conteneur API applique les migrations Prisma au démarrage. Le worker partage la même image et reste inactif. La synchronisation manuelle est décrite dans `DATA_INGESTION.md`.
+Le conteneur API applique les migrations Prisma au démarrage. Le worker met à jour les prix Cardmarket une fois par jour et le catalogue une fois par semaine. En local :
+
+```bash
+pnpm --filter @pokecard/api build
+pnpm --filter @pokecard/api start:worker
+```
 
 ## Démarrage local
 

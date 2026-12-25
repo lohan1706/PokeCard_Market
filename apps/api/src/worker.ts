@@ -3,6 +3,89 @@ import './config/load-dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client';
 import { parseEnv } from './config/env.schema';
+import { refreshCatalog } from './refresh/catalog-refresh';
+import { refreshCardmarketPrices } from './refresh/price-refresh';
+import { CATALOG_REFRESH_MS, PRICE_REFRESH_MS, refreshDue } from './refresh/reference-price';
+
+const CHECK_EVERY_MS = 60 * 60 * 1000;
+
+async function lastSuccess(
+  prisma: PrismaClient,
+  providerId: string,
+  jobType: 'SETS' | 'PRICES',
+): Promise<Date | null> {
+  const run = await prisma.ingestionRun.findFirst({
+    where: { providerId, jobType, status: 'SUCCEEDED' },
+    orderBy: { finishedAt: 'desc' },
+  });
+  return run?.finishedAt ?? null;
+}
+
+async function recordRun(
+  prisma: PrismaClient,
+  providerId: string,
+  jobType: 'SETS' | 'PRICES',
+  work: () => Promise<{ pricesWritten: number; setsSeen: number; cardsSeen: number }>,
+): Promise<void> {
+  const run = await prisma.ingestionRun.create({
+    data: { providerId, jobType, status: 'RUNNING' },
+  });
+  try {
+    const result = await work();
+    await prisma.ingestionRun.update({
+      where: { id: run.id },
+      data: {
+        status: 'SUCCEEDED',
+        finishedAt: new Date(),
+        pricesWritten: result.pricesWritten,
+        setsSeen: result.setsSeen,
+        cardsSeen: result.cardsSeen,
+      },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'refresh failed';
+    await prisma.ingestionRun.update({
+      where: { id: run.id },
+      data: { status: 'FAILED', finishedAt: new Date(), error: message.slice(0, 500) },
+    });
+    throw error;
+  }
+}
+
+async function tick(prisma: PrismaClient): Promise<void> {
+  const provider = await prisma.priceProvider.findUnique({ where: { code: 'CARDMARKET' } });
+  if (!provider) {
+    console.log('Cardmarket provider missing. Seed the catalog before the worker can refresh.');
+    return;
+  }
+
+  const now = new Date();
+  if (refreshDue(await lastSuccess(prisma, provider.id, 'SETS'), now, CATALOG_REFRESH_MS)) {
+    console.log('Weekly catalog refresh started');
+    await recordRun(prisma, provider.id, 'SETS', async () => {
+      const result = await refreshCatalog(prisma);
+      console.log(
+        `Catalog refresh: ${result.sets} sets, ${result.cardsAdded} cards added, ${result.sealedAdded} sealed products added`,
+      );
+      return { pricesWritten: 0, setsSeen: result.sets, cardsSeen: result.cardsAdded };
+    });
+  }
+
+  if (refreshDue(await lastSuccess(prisma, provider.id, 'PRICES'), now, PRICE_REFRESH_MS)) {
+    console.log('Daily Cardmarket price refresh started');
+    await recordRun(prisma, provider.id, 'PRICES', async () => {
+      const result = await refreshCardmarketPrices(prisma);
+      console.log(
+        `Price refresh ${result.capturedOn}: ${result.cardPrices} card prices, ${result.sealedPrices} sealed prices`,
+      );
+      return {
+        pricesWritten: result.cardPrices + result.sealedPrices,
+        setsSeen: 0,
+        cardsSeen: 0,
+      };
+    });
+  }
+}
 
 async function bootstrap(): Promise<void> {
   const env = parseEnv(process.env);
@@ -24,8 +107,15 @@ async function bootstrap(): Promise<void> {
     void shutdown('SIGINT');
   });
 
-  console.log('Price worker idle. Ingestion is not implemented yet.');
-  await new Promise(() => undefined);
+  console.log('Catalog worker started. Prices refresh daily, catalog weekly.');
+  for (;;) {
+    try {
+      await tick(prisma);
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY_MS));
+  }
 }
 
 void bootstrap();
