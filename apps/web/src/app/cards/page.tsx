@@ -15,9 +15,10 @@ export default async function CardsPage({
       <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Catalogue</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Cartes</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        Extensions internationales en français et extensions japonaises. Le prix de référence
-        Cardmarket mélange tous les états. Choisissez un état pour voir une estimation selon
-        l’échelle Cardmarket. Les images restent hébergées par TCGdex.{' '}
+        Catalogue en français, anglais, italien, japonais et chinois. Le prix de référence
+        Cardmarket mélange tous les états et toutes les langues : le guide public ne donne pas de
+        prix séparé par langue. Choisissez un état pour voir une estimation selon l’échelle
+        Cardmarket. Les images restent hébergées par TCGdex.{' '}
         <Link href="/sealed" className="font-medium text-sky-800 hover:underline">
           Voir les blisters, ETB et coffrets
         </Link>

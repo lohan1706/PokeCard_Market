@@ -312,7 +312,7 @@ async function loadRegion(dbDir, region, language, nameKeys) {
       (releaseBlock ? localized(releaseBlock, nameKeys) : null);
     const official = source.match(/official\s*:\s*(\d+)/);
     sets.push({
-      code: (language === 'ja' ? `ja-${id}` : id).slice(0, 32),
+      code: (language === 'fr' ? id : `${language}-${id}`).slice(0, 32),
       name: name.slice(0, 200),
       series: (serie?.name ?? null)?.slice(0, 120) ?? null,
       serieId: serie?.id ?? null,
@@ -331,9 +331,11 @@ async function loadRegion(dbDir, region, language, nameKeys) {
       const localId = cardFile.slice(0, -3);
       const name = localized(firstBlock(source, 'name'), nameKeys);
       if (!name) continue;
-      const sourceSetId = language === 'ja' ? set.code.replace(/^ja-/, '') : set.code;
+      const sourceSetId =
+        language === 'fr' ? set.code : set.code.replace(new RegExp(`^${language}-`), '');
+      const imageLanguage = language === 'it' || language === 'zh' ? 'en' : language;
       const imageBase = set.serieId
-        ? `https://assets.tcgdex.net/${language}/${set.serieId}/${sourceSetId}/${localId}`
+        ? `https://assets.tcgdex.net/${imageLanguage}/${set.serieId}/${sourceSetId}/${localId}`
         : null;
       const variants = pickVariants(extractVariants(source));
       if (variants.length === 0) {
@@ -373,11 +375,26 @@ async function main() {
   const nonsinglesJson = await readJson(path.join(CACHE, 'nonsingles.json'));
   const prices = new Map(pricesJson.priceGuides.map((row) => [row.idProduct, row]));
 
-  const international = await loadRegion(dbDir, 'data', 'fr', ['fr', 'en']);
+  const french = await loadRegion(dbDir, 'data', 'fr', ['fr']);
+  const english = await loadRegion(dbDir, 'data', 'en', ['en']);
+  const italian = await loadRegion(dbDir, 'data', 'it', ['it']);
   const japanese = await loadRegion(dbDir, 'data-asia', 'ja', ['ja']);
+  const chinese = await loadRegion(dbDir, 'data-asia', 'zh', ['zh-tw', 'zh-cn', 'zh']);
 
-  const sets = [...international.sets, ...japanese.sets];
-  const cards = [...international.cards, ...japanese.cards];
+  const sets = [
+    ...french.sets,
+    ...english.sets,
+    ...italian.sets,
+    ...japanese.sets,
+    ...chinese.sets,
+  ];
+  const cards = [
+    ...french.cards,
+    ...english.cards,
+    ...italian.cards,
+    ...japanese.cards,
+    ...chinese.cards,
+  ];
   const expansionToSet = new Map();
   for (const set of sets) {
     if (set.cardmarketExpansionId && !expansionToSet.has(set.cardmarketExpansionId)) {
