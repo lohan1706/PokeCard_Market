@@ -4,14 +4,15 @@ Vérifié le 5 octobre 2026, avant tout appel d’import. Aucune de ces sources 
 
 ## Décision
 
-| Source                               | Mode retenu                   | Import                          |
-| ------------------------------------ | ----------------------------- | ------------------------------- |
-| Démonstration locale                 | Fixtures dans le dépôt        | Autorisé, sans réseau           |
-| TCGdex                               | API JSON HTTPS, GET seulement | Code prêt, appel réel désactivé |
-| Scrydex                              | API à clé, non branchée       | Inactif                         |
-| pokemontcg.io                        | API dépréciée                 | Non retenue                     |
-| Cardmarket                           | API soumise à accord écrit    | Aucun provider, aucun scraping  |
-| HTML de sites marchands ou officiels | —                             | Aucun scraper                   |
+| Source                               | Mode retenu                   | Import                            |
+| ------------------------------------ | ----------------------------- | --------------------------------- |
+| Démonstration locale                 | Fixtures dans le dépôt        | Autorisé, sans réseau             |
+| TCGdex                               | API JSON HTTPS, GET seulement | Code prêt, appel réel désactivé   |
+| Scrydex                              | API à clé, non branchée       | Inactif                           |
+| pokemontcg.io                        | API dépréciée                 | Non retenue                       |
+| Cardmarket                           | Fichiers publics quotidiens   | Guide de prix et produits scellés |
+| PokéCardex                           | Base protégée, pas d’API      | Aucune extraction                 |
+| HTML de sites marchands ou officiels | —                             | Aucun scraper                     |
 
 ## TCGdex
 
@@ -65,7 +66,20 @@ pokemontcg.io est dépréciée au profit de Scrydex. Les nouvelles inscriptions 
 
 ## Cardmarket
 
-Les conditions générales de Cardmarket réservent l’API à la gestion du contenu du vendeur et exigent un accord écrit préalable pour présenter les cartes et leurs prix. Le projet ne crée pas de provider Cardmarket et ne télécharge pas le site.
+L’API Cardmarket reste fermée aux nouveaux accès et réservée à la gestion du stock vendeur. Le projet ne l’appelle pas et ne télécharge pas les pages du site.
+
+Cardmarket publie en revanche des fichiers quotidiens, sans clé :
+
+- `https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json`
+- `https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_6.json`
+
+L’annonce officielle et l’article Scryfall x Cardmarket indiquent que le catalogue et les paramètres de prix sont publics et qu’une application peut les intégrer. Le prix de référence retenu est `trend` s’il est strictement positif, sinon `avg`, sinon `low`. Un prix absent reste indisponible. Ce n’est pas une cote officielle garantie, et le guide ne distingue ni l’état ni la langue.
+
+Les identifiants produit viennent de `tcgdex/cards-database` (`thirdParty.cardmarket`), sous licence MIT. Les extensions et les noms français ou japonais viennent de la même base. PokéCardex interdit l’extraction de sa base : elle n’est pas utilisée.
+
+## PokéCardex
+
+PokéCardex sert de référence fonctionnelle, pas de source de données. Les mentions légales du 16 novembre 2026 interdisent l’extraction et la réutilisation de sa base, y compris par un moyen automatisé.
 
 ## Seed
 

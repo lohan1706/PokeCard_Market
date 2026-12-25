@@ -31,6 +31,7 @@ export const catalogCardSelect = {
           high: true,
           currency: true,
           capturedOn: true,
+          priceBasis: true,
           provider: { select: { code: true, name: true } },
         },
       },

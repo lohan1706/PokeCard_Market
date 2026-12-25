@@ -1,6 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
-import { DEMO_CURRENCY, demoExternalId } from '../../prisma/demo-catalog';
 import { runSeed } from '../../prisma/seed';
 
 describe('demo seed', () => {
@@ -20,39 +19,40 @@ describe('demo seed', () => {
     await prisma.$disconnect();
   });
 
-  it('loads fictional catalog data twice without duplicating prices', async () => {
+  it('loads the real catalog twice without duplicating prices', async () => {
     const first = await runSeed();
     const historyAfterFirst = await prisma.priceHistory.count({
-      where: { provider: { code: 'SEED' } },
+      where: { provider: { code: 'CARDMARKET' } },
     });
     const second = await runSeed();
     const historyAfterSecond = await prisma.priceHistory.count({
-      where: { provider: { code: 'SEED' } },
+      where: { provider: { code: 'CARDMARKET' } },
     });
 
-    expect(second).toEqual(first);
+    expect(second.cards).toBe(first.cards);
     expect(first.users).toBe(3);
-    expect(first.cards).toBe(9);
+    expect(first.sets).toBeGreaterThan(200);
+    expect(first.cards).toBeGreaterThan(20000);
+    expect(first.sealed).toBeGreaterThan(1000);
     expect(historyAfterSecond).toBe(historyAfterFirst);
-    expect(historyAfterFirst).toBe(first.pricedVariants * 45);
+    expect(await prisma.set.count({ where: { code: { in: ['LUM1', 'BRM1'] } } })).toBe(0);
 
     const card = await prisma.card.findUniqueOrThrow({
-      where: { externalId: demoExternalId('LUM1', '186') },
+      where: { externalId: 'tcgdex:fr:base1-4' },
     });
+    expect(card.name).toBe('Dracaufeu');
     const prices = await prisma.price.findMany({
-      where: { cardVariant: { cardId: card.id }, currency: DEMO_CURRENCY },
+      where: { cardVariant: { cardId: card.id }, currency: 'EUR' },
     });
+    expect(prices.length).toBeGreaterThan(0);
     const current = prices[0];
-    expect(current).toBeDefined();
     if (!current) {
-      return;
+      throw new Error('Prix Cardmarket absent pour Dracaufeu');
     }
-
     const latestHistory = await prisma.priceHistory.findFirstOrThrow({
-      where: { cardVariantId: current.cardVariantId, currency: DEMO_CURRENCY },
+      where: { cardVariantId: current.cardVariantId, currency: 'EUR' },
       orderBy: { capturedOn: 'desc' },
     });
     expect(latestHistory.market.toString()).toBe(current.market.toString());
-    expect(latestHistory.capturedOn.toISOString()).toBe(current.capturedOn.toISOString());
-  }, 120000);
+  }, 180000);
 });

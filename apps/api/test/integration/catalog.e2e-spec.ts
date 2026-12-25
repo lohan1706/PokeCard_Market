@@ -35,49 +35,53 @@ describe('catalog', () => {
     expect(page.body.total).toBeGreaterThanOrEqual(9);
     expect(page.body.pageCount).toBe(Math.ceil(page.body.total / 4));
     expect(page.body.items).toHaveLength(4);
-    expect(page.body.items[0].market.currency).toBe('USD');
+    expect(page.body.total).toBeGreaterThan(1000);
+    expect(page.body.items[0].market === null || page.body.items[0].market.currency === 'EUR').toBe(
+      true,
+    );
     expect(queryRaw).toHaveBeenCalledTimes(2);
     expect(findMany).toHaveBeenCalledTimes(1);
     queryRaw.mockRestore();
     findMany.mockRestore();
 
-    const search = await request(app.getHttpServer()).get('/api/v1/cards').query({ name: 'lum' });
+    const search = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      name: 'Dracaufeu',
+      set: 'base1',
+    });
     expect(search.body.total).toBe(1);
-    expect(search.body.items[0].name).toBe('Lumisprite');
+    expect(search.body.items[0].name).toBe('Dracaufeu');
+    expect(search.body.items[0].market.currency).toBe('EUR');
 
     const combined = await request(app.getHttpServer()).get('/api/v1/cards').query({
-      set: 'LUM1',
-      rarity: 'Common',
+      set: 'base1',
+      name: 'Dracaufeu',
       language: 'fr',
-      variant: 'NORMAL',
+      variant: 'HOLO',
     });
-    expect(combined.body.items.map((item: { name: string }) => item.name)).toEqual(['Lumisprite']);
+    expect(combined.body.items.map((item: { name: string }) => item.name)).toEqual(['Dracaufeu']);
 
     const reverse = await request(app.getHttpServer())
       .get('/api/v1/cards')
-      .query({ variant: 'REVERSE' });
-    expect(reverse.body.items.map((item: { name: string }) => item.name)).toEqual(['Voltige']);
+      .query({ variant: 'REVERSE', pageSize: 1 });
+    expect(reverse.body.total).toBeGreaterThan(0);
 
-    const empty = await request(app.getHttpServer()).get('/api/v1/cards').query({ language: 'ja' });
-    expect(empty.body).toMatchObject({ total: 0, items: [], pageCount: 0 });
+    const japanese = await request(app.getHttpServer())
+      .get('/api/v1/cards')
+      .query({ language: 'ja' });
+    expect(japanese.body.total).toBeGreaterThan(0);
 
-    const lumen = await request(app.getHttpServer()).get('/api/v1/cards').query({
-      set: 'LUM1',
+    const base = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: 'base1',
       sort: 'number',
       direction: 'asc',
-      pageSize: 8,
+      pageSize: 3,
     });
-    expect(lumen.body.total).toBe(5);
-    expect(lumen.body.items.map((item: { number: string }) => item.number)).toEqual([
-      '001',
-      '004',
-      '012',
-      '025',
-      '186',
-    ]);
+    expect(base.body.total).toBe(102);
+    expect(base.body.items).toHaveLength(3);
+    expect(base.body.items[0].set.code).toBe('base1');
 
     const prices = await request(app.getHttpServer()).get('/api/v1/cards').query({
-      set: 'LUM1',
+      set: 'base1',
       sort: 'price',
       direction: 'asc',
       pageSize: 8,
@@ -94,15 +98,17 @@ describe('catalog', () => {
 
   it('returns one card with its variants and rejects an unknown id', async () => {
     const findUnique = jest.spyOn(prisma.card, 'findUnique');
-    const listed = await request(app.getHttpServer()).get('/api/v1/cards').query({ name: '186' });
+    const listed = await request(app.getHttpServer())
+      .get('/api/v1/cards')
+      .query({ name: 'Dracaufeu', set: 'base1' });
     const id = listed.body.items[0].id as string;
 
     const detail = await request(app.getHttpServer()).get(`/api/v1/cards/${id}`);
     expect(detail.status).toBe(200);
-    expect(detail.body.name).toBe('Cendragon');
-    expect(detail.body.variants).toEqual([
-      expect.objectContaining({ code: 'HOLO', currency: 'USD' }),
-    ]);
+    expect(detail.body.name).toBe('Dracaufeu');
+    expect(detail.body.variants).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: 'HOLO', currency: 'EUR' })]),
+    );
     expect(findUnique).toHaveBeenCalledTimes(1);
     findUnique.mockRestore();
 
@@ -114,8 +120,10 @@ describe('catalog', () => {
     const filters = await request(app.getHttpServer()).get('/api/v1/cards/filters');
     expect(filters.status).toBe(200);
     expect(filters.body.sets.map((set: { code: string }) => set.code)).toEqual(
-      expect.arrayContaining(['BRM1', 'LUM1']),
+      expect.arrayContaining(['base1']),
     );
+    expect(filters.body.sets.map((set: { code: string }) => set.code)).not.toContain('LUM1');
+    expect(filters.body.sets.map((set: { code: string }) => set.code)).not.toContain('BRM1');
     expect(filters.body.variants.map((variant: { code: string }) => variant.code)).toContain(
       'REVERSE',
     );

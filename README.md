@@ -1,6 +1,6 @@
 # PokéCard Market
 
-Socle technique du projet, avec l’authentification par session. Le catalogue, la collection et les alertes ne sont pas encore développés.
+Catalogue réel des extensions Pokémon, avec un prix de référence Cardmarket pour les cartes et les produits scellés. La collection et les alertes ne sont pas encore développées.
 
 ## Stack
 
@@ -61,9 +61,15 @@ Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`.
 
 `GET /api/v1/cards` est public. Il accepte `name`, `set`, `rarity`, `language`, `variant`, `sort`, `direction`, `page` et `pageSize`. La page d’identifiants et le total partent de deux requêtes SQL, puis les cartes de la page sont chargées en une seule lecture. `GET /api/v1/cards/:id` renvoie le détail. `GET /api/v1/cards/filters` alimente les listes de filtres.
 
-## Données de démonstration
+## Catalogue réel
 
-`pnpm db:seed` est idempotent. Il insère un catalogue fictif, sans appel réseau : 2 extensions, 9 cartes, leurs variantes, le prix courant et 45 jours d'historique. La source est `SEED`, distincte d'un futur import réel.
+`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Les comptes de démonstration restent disponibles.
+
+Pour reconstruire le fichier de catalogue à partir des sources :
+
+```bash
+node apps/api/scripts/build-real-catalog.mjs
+```
 
 | Compte                              | Mot de passe         | Rôle  |
 | ----------------------------------- | -------------------- | ----- |

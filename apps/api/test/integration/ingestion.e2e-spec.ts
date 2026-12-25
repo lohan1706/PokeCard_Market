@@ -225,9 +225,11 @@ describe('admin ingestion', () => {
     ).toBe(409);
     await prisma.priceProvider.update({ where: { id: providerRow.id }, data: { isActive: true } });
 
-    const catalog = await request(server).get('/api/v1/cards').query({ name: 'Lumisprite' });
+    const catalog = await request(server)
+      .get('/api/v1/cards')
+      .query({ name: 'Dracaufeu', set: 'base1' });
     expect(catalog.status).toBe(200);
-    expect(catalog.body.items[0].name).toBe('Lumisprite');
+    expect(catalog.body.items[0].name).toBe('Dracaufeu');
     expect(await prisma.card.count({ where: { externalId: { startsWith: 'demo:' } } })).toBe(
       seedBefore,
     );

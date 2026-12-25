@@ -13,6 +13,7 @@ export type CatalogVariant = {
   currency: string | null;
   capturedOn: string | null;
   source: string | null;
+  priceBasis: string | null;
 };
 
 export type CatalogCard = {
@@ -169,7 +170,7 @@ export function formatMarket(market: CatalogMoney | null): string {
   if (!market) {
     return 'Prix indisponible';
   }
-  return `${market.amount} ${market.currency}`;
+  return `${market.amount} ${market.currency === 'EUR' ? '€' : market.currency}`;
 }
 
 export function isCatalogPage(value: unknown): value is CatalogPage {

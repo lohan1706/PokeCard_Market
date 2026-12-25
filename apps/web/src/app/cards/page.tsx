@@ -14,9 +14,8 @@ export default async function CardsPage({
       <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Catalogue</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Cartes</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        Le jeu de démonstration reste visible à côté des cartes importées. Un prix ou une image
-        n’apparaît que s’il a été enregistré. Les images distantes restent hébergées par leur
-        source.
+        Extensions internationales en français et extensions japonaises. Le prix affiché est le prix
+        de référence Cardmarket du jour, en euros. Les images restent hébergées par TCGdex.
       </p>
       <CatalogBrowser query={query} />
     </main>

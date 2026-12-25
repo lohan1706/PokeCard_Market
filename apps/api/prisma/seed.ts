@@ -1,27 +1,12 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
-import {
-  DEMO_CURRENCY,
-  DEMO_HISTORY_DAYS,
-  demoCards,
-  demoExternalId,
-  demoPricedVariantCount,
-  demoRoles,
-  demoSets,
-  demoUsers,
-  demoVariants,
-} from './demo-catalog';
+import { demoRoles, demoUsers, demoVariants } from './demo-catalog';
 import { hashPassword } from './password';
-import { buildDailyMarkets, utcToday } from './price-series';
+import { seedRealCatalog, type RealCatalogCounts } from './real-catalog-seed';
 
-export type SeedCounts = {
+export type SeedCounts = RealCatalogCounts & {
   users: number;
-  sets: number;
-  cards: number;
   variants: number;
-  pricedVariants: number;
-  prices: number;
-  priceHistory: number;
 };
 
 function createPrisma(): PrismaClient {
@@ -34,9 +19,7 @@ function createPrisma(): PrismaClient {
   });
 }
 
-export async function seedDemo(prisma: PrismaClient, now = new Date()): Promise<SeedCounts> {
-  const endDate = utcToday(now);
-
+export async function seedDemo(prisma: PrismaClient): Promise<SeedCounts> {
   for (const role of demoRoles) {
     await prisma.role.upsert({
       where: { code: role.code },
@@ -74,157 +57,18 @@ export async function seedDemo(prisma: PrismaClient, now = new Date()): Promise<
     });
   }
 
-  for (const set of demoSets) {
-    await prisma.set.upsert({
-      where: { code: set.code },
-      create: {
-        ...set,
-        releaseDate: new Date(`${set.releaseDate}T00:00:00.000Z`),
-      },
-      update: {
-        name: set.name,
-        series: set.series,
-        language: set.language,
-        releaseDate: new Date(`${set.releaseDate}T00:00:00.000Z`),
-      },
-    });
-  }
-
-  const provider = await prisma.priceProvider.upsert({
-    where: { code: 'SEED' },
-    create: {
-      code: 'SEED',
-      name: 'Jeu de démonstration',
-      defaultCurrency: DEMO_CURRENCY,
-      isActive: true,
-    },
-    update: {
-      name: 'Jeu de démonstration',
-      defaultCurrency: DEMO_CURRENCY,
-      isActive: true,
-    },
-  });
-
-  for (const card of demoCards) {
-    const set = await prisma.set.findUniqueOrThrow({ where: { code: card.setCode } });
-    const savedCard = await prisma.card.upsert({
-      where: { externalId: demoExternalId(card.setCode, card.number) },
-      create: {
-        setId: set.id,
-        number: card.number,
-        name: card.name,
-        rarity: card.rarity,
-        supertype: card.supertype,
-        subtypes: card.subtypes,
-        hp: card.hp,
-        externalId: demoExternalId(card.setCode, card.number),
-      },
-      update: {
-        setId: set.id,
-        name: card.name,
-        rarity: card.rarity,
-        supertype: card.supertype,
-        subtypes: card.subtypes,
-        hp: card.hp,
-      },
-    });
-
-    for (const printing of card.printings) {
-      const variant = await prisma.variant.findUniqueOrThrow({
-        where: { code: printing.variantCode },
-      });
-      const cardVariant = await prisma.cardVariant.upsert({
-        where: { cardId_variantId: { cardId: savedCard.id, variantId: variant.id } },
-        create: { cardId: savedCard.id, variantId: variant.id },
-        update: {},
-      });
-      const series = buildDailyMarkets({
-        anchor: printing.anchor,
-        days: DEMO_HISTORY_DAYS,
-        endDate,
-        seed: printing.seed,
-      });
-      const latest = series[series.length - 1];
-      if (!latest) {
-        throw new Error(`Missing price series for ${card.name}`);
-      }
-
-      for (const point of series) {
-        await prisma.priceHistory.upsert({
-          where: {
-            cardVariantId_providerId_currency_conditionCode_capturedOn: {
-              cardVariantId: cardVariant.id,
-              providerId: provider.id,
-              currency: DEMO_CURRENCY,
-              conditionCode: 'UNSPECIFIED',
-              capturedOn: point.capturedOn,
-            },
-          },
-          create: {
-            cardVariantId: cardVariant.id,
-            providerId: provider.id,
-            currency: DEMO_CURRENCY,
-            market: point.market,
-            low: point.low,
-            mid: point.mid,
-            high: point.high,
-            capturedOn: point.capturedOn,
-          },
-          update: {
-            market: point.market,
-            low: point.low,
-            mid: point.mid,
-            high: point.high,
-            isCorrected: false,
-          },
-        });
-      }
-
-      await prisma.price.upsert({
-        where: {
-          cardVariantId_providerId_currency_conditionCode: {
-            cardVariantId: cardVariant.id,
-            providerId: provider.id,
-            currency: DEMO_CURRENCY,
-            conditionCode: 'UNSPECIFIED',
-          },
-        },
-        create: {
-          cardVariantId: cardVariant.id,
-          providerId: provider.id,
-          currency: DEMO_CURRENCY,
-          market: latest.market,
-          low: latest.low,
-          mid: latest.mid,
-          high: latest.high,
-          capturedOn: latest.capturedOn,
-        },
-        update: {
-          market: latest.market,
-          low: latest.low,
-          mid: latest.mid,
-          high: latest.high,
-          capturedOn: latest.capturedOn,
-        },
-      });
-    }
-  }
-
+  const catalog = await seedRealCatalog(prisma);
   return {
     users: demoUsers.length,
-    sets: demoSets.length,
-    cards: demoCards.length,
     variants: demoVariants.length,
-    pricedVariants: demoPricedVariantCount,
-    prices: demoPricedVariantCount,
-    priceHistory: demoPricedVariantCount * DEMO_HISTORY_DAYS,
+    ...catalog,
   };
 }
 
-export async function runSeed(now = new Date()): Promise<SeedCounts> {
+export async function runSeed(): Promise<SeedCounts> {
   const prisma = createPrisma();
   try {
-    return await seedDemo(prisma, now);
+    return await seedDemo(prisma);
   } finally {
     await prisma.$disconnect();
   }
@@ -237,7 +81,7 @@ if (invokedDirectly) {
   runSeed()
     .then((counts) => {
       console.log(
-        `Seed démo : ${counts.users} utilisateurs, ${counts.sets} extensions, ${counts.cards} cartes, ${counts.pricedVariants} déclinaisons, ${counts.priceHistory} points d'historique.`,
+        `Seed : ${counts.users} utilisateurs, ${counts.sets} extensions, ${counts.cards} cartes, ${counts.pricedVariants} prix de cartes, ${counts.sealed} produits scellés.`,
       );
     })
     .catch((error: unknown) => {
