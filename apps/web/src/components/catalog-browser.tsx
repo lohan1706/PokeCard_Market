@@ -13,8 +13,9 @@ import {
   type CatalogPage,
   type CatalogQuery,
 } from '@/lib/catalog';
+import { LANGUAGE_LABELS } from '@/lib/languages';
 import { CardFace } from './card-face';
-import { SearchSelect } from './search-select';
+import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
 
 const SORTS = [
   { value: 'name', label: 'Nom' },
@@ -23,6 +24,16 @@ const SORTS = [
   { value: 'release', label: 'Date de sortie' },
   { value: 'price', label: 'Prix' },
 ];
+
+function setOptions(filters: CatalogFilters | null, language: string): SearchOption[] {
+  return (filters?.sets ?? [])
+    .filter((set) => !language || set.language === language)
+    .map((set) => ({
+      value: set.code,
+      label: language ? set.name : `${set.name} · ${LANGUAGE_LABELS[set.language] ?? set.language}`,
+      keywords: `${set.code} ${set.name} ${set.language} ${LANGUAGE_LABELS[set.language] ?? ''}`,
+    }));
+}
 
 export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   const router = useRouter();
@@ -36,7 +47,12 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   }>({ key: requestKey, status: 'loading', page: null, filters: null });
 
   if (snapshot.key !== requestKey) {
-    setSnapshot({ key: requestKey, status: 'loading', page: null, filters: null });
+    setSnapshot({
+      key: requestKey,
+      status: 'loading',
+      page: snapshot.page,
+      filters: snapshot.filters,
+    });
   }
 
   useEffect(() => {
@@ -81,6 +97,19 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   const view = catalogView({ status: snapshot.status, count: snapshot.page?.items.length ?? 0 });
   const page = snapshot.page;
   const filters = snapshot.filters;
+  const extensions = setOptions(filters, query.language);
+  const rarities = (filters?.rarities ?? []).map((rarity) => ({ value: rarity, label: rarity }));
+  const variants = (filters?.variants ?? []).map((variant) => ({
+    value: variant.code,
+    label: variant.name,
+  }));
+  const conditions = (filters?.conditions ?? []).map((condition) => ({
+    value: condition.code,
+    label: `${condition.code} · ${condition.label}`,
+  }));
+  const languages = filters?.languages?.length
+    ? filters.languages
+    : (['fr', 'en', 'it', 'ja', 'zh'] as string[]);
 
   return (
     <div className="mt-8">
@@ -89,7 +118,22 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          changeFilter({ name: String(form.get('name') ?? '') });
+          const language = String(form.get('language') ?? '');
+          const nextSets = setOptions(filters, language);
+          const currentSet =
+            query.set && nextSets.some((option) => option.value === query.set) ? query.set : '';
+          changeFilter({
+            name: String(form.get('name') ?? ''),
+            language,
+            set: resolveSearchValue(nextSets, String(form.get('set') ?? ''), currentSet),
+            rarity: resolveSearchValue(rarities, String(form.get('rarity') ?? ''), query.rarity),
+            variant: resolveSearchValue(variants, String(form.get('variant') ?? ''), query.variant),
+            condition: resolveSearchValue(
+              conditions,
+              String(form.get('condition') ?? ''),
+              query.condition,
+            ),
+          });
         }}
       >
         <div className="md:col-span-2">
@@ -107,48 +151,57 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         </div>
         <SearchSelect
           label="Extension"
+          name="set"
           value={query.set}
           onChange={(set) => changeFilter({ set })}
           placeholder="151, Set de Base…"
-          options={(filters?.sets ?? []).map((set) => ({
-            value: set.code,
-            label: set.name,
-            keywords: set.code,
-          }))}
+          options={extensions}
         />
         <SearchSelect
           label="Rareté"
+          name="rarity"
           value={query.rarity}
           onChange={(rarity) => changeFilter({ rarity })}
-          options={(filters?.rarities ?? []).map((rarity) => ({ value: rarity, label: rarity }))}
+          options={rarities}
         />
-        <SearchSelect
-          label="Langue"
-          value={query.language}
-          onChange={(language) => changeFilter({ language })}
-          options={(filters?.languages ?? []).map((language) => ({
-            value: language,
-            label: LANGUAGE_LABELS[language] ?? language,
-            keywords: language,
-          }))}
-        />
+        <div>
+          <label htmlFor="catalog-language" className="text-sm font-medium text-slate-700">
+            Langue
+          </label>
+          <select
+            id="catalog-language"
+            name="language"
+            value={query.language}
+            onChange={(event) => {
+              const language = event.target.value;
+              const allowed = setOptions(filters, language);
+              const set =
+                query.set && allowed.some((option) => option.value === query.set) ? query.set : '';
+              changeFilter({ language, set });
+            }}
+            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+          >
+            <option value="">Toutes</option>
+            {languages.map((language) => (
+              <option key={language} value={language}>
+                {LANGUAGE_LABELS[language] ?? language}
+              </option>
+            ))}
+          </select>
+        </div>
         <SearchSelect
           label="Variante"
+          name="variant"
           value={query.variant}
           onChange={(variant) => changeFilter({ variant })}
-          options={(filters?.variants ?? []).map((variant) => ({
-            value: variant.code,
-            label: variant.name,
-          }))}
+          options={variants}
         />
         <SearchSelect
           label="État"
+          name="condition"
           value={query.condition}
           onChange={(condition) => changeFilter({ condition })}
-          options={(filters?.conditions ?? []).map((condition) => ({
-            value: condition.code,
-            label: `${condition.code} · ${condition.label}`,
-          }))}
+          options={conditions}
         />
         <div>
           <label htmlFor="catalog-sort" className="text-sm font-medium text-slate-700">
@@ -253,11 +306,3 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
     </div>
   );
 }
-
-const LANGUAGE_LABELS: Record<string, string> = {
-  fr: 'Français',
-  en: 'Anglais',
-  it: 'Italien',
-  ja: 'Japonais',
-  zh: 'Chinois',
-};

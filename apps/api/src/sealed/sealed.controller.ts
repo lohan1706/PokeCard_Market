@@ -15,6 +15,7 @@ export class SealedController {
     @Query('name') name?: string,
     @Query('set') set?: string,
     @Query('category') category?: string,
+    @Query('language') language?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ) {
@@ -24,6 +25,7 @@ export class SealedController {
       name: name?.trim() || undefined,
       set: set?.trim() || undefined,
       category: category?.trim() || undefined,
+      language: language?.trim() || undefined,
       page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
       pageSize: Number.isInteger(parsedSize) && parsedSize > 0 ? Math.min(parsedSize, 48) : 24,
     });

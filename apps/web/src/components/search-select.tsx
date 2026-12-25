@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 
 export type SearchOption = {
   value: string;
@@ -8,7 +8,7 @@ export type SearchOption = {
   keywords?: string;
 };
 
-function score(option: SearchOption, query: string): number {
+export function scoreSearchOption(option: SearchOption, query: string): number {
   const haystack = `${option.label} ${option.value} ${option.keywords ?? ''}`.toLowerCase();
   const needle = query.trim().toLowerCase();
   if (!needle) {
@@ -29,91 +29,167 @@ function score(option: SearchOption, query: string): number {
   return 0;
 }
 
+export function rankSearchOptions(options: SearchOption[], query: string): SearchOption[] {
+  return options
+    .map((option) => ({ option, rank: scoreSearchOption(option, query) }))
+    .filter((item) => item.rank > 0)
+    .sort(
+      (left, right) =>
+        right.rank - left.rank || left.option.label.localeCompare(right.option.label, 'fr'),
+    )
+    .map((item) => item.option);
+}
+
+export function bestSearchOption(options: SearchOption[], query: string): SearchOption | undefined {
+  return rankSearchOptions(options, query)[0];
+}
+
+export function resolveSearchValue(
+  options: SearchOption[],
+  typed: string,
+  current: string,
+): string {
+  const needle = typed.trim();
+  if (!needle) {
+    return '';
+  }
+  const selected = options.find((option) => option.value === current);
+  if (selected && (selected.label === needle || selected.value === needle)) {
+    return current;
+  }
+  return bestSearchOption(options, needle)?.value ?? current;
+}
+
 export function SearchSelect({
   label,
+  name,
   value,
   onChange,
   options,
   placeholder = 'Rechercher…',
 }: {
   label: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   options: SearchOption[];
   placeholder?: string;
 }) {
   const selected = options.find((option) => option.value === value);
-  const [query, setQuery] = useState('');
+  const selectedLabel = selected?.label ?? '';
+  const listId = useId();
+  const inputId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [seenValue, setSeenValue] = useState(value);
   const [open, setOpen] = useState(false);
-  const matches = useMemo(() => {
-    return options
-      .map((option) => ({ option, rank: score(option, query) }))
-      .filter((item) => item.rank > 0)
-      .sort(
-        (left, right) =>
-          right.rank - left.rank || left.option.label.localeCompare(right.option.label, 'fr'),
-      )
-      .slice(0, 8)
-      .map((item) => item.option);
-  }, [options, query]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  if (seenValue !== value) {
+    setSeenValue(value);
+    setDraft(null);
+  }
+  const text = draft ?? selectedLabel;
+  const matches = useMemo(() => rankSearchOptions(options, text).slice(0, 12), [options, text]);
+
+  function choose(next: string) {
+    onChange(next);
+    setDraft(null);
+    setOpen(false);
+  }
+
+  function commitTyped() {
+    const resolved = resolveSearchValue(options, text, value);
+    if (resolved !== value) {
+      choose(resolved);
+      return;
+    }
+    setDraft(null);
+    setOpen(false);
+  }
 
   return (
-    <div className="relative">
-      <label htmlFor={`search-${label}`} className="text-sm font-medium text-slate-700">
+    <div
+      ref={rootRef}
+      className="relative"
+      onBlur={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) {
+          setOpen(false);
+        }
+      }}
+    >
+      <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
         {label}
       </label>
       <input
-        id={`search-${label}`}
+        id={inputId}
+        name={name}
         role="combobox"
         aria-expanded={open}
-        aria-controls={`search-list-${label}`}
-        value={open ? query : (selected?.label ?? '')}
-        placeholder={selected ? selected.label : placeholder}
-        onFocus={() => {
-          setQuery('');
+        aria-controls={listId}
+        aria-autocomplete="list"
+        autoComplete="off"
+        value={text}
+        placeholder={placeholder}
+        onFocus={(event) => {
+          setDraft(text);
           setOpen(true);
+          event.currentTarget.select();
         }}
         onChange={(event) => {
-          setQuery(event.target.value);
+          setDraft(event.target.value);
           setOpen(true);
+          setActiveIndex(0);
         }}
-        onBlur={() => {
-          window.setTimeout(() => setOpen(false), 120);
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            setOpen(true);
+            setActiveIndex((index) => Math.min(index + 1, Math.max(matches.length - 1, 0)));
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            setActiveIndex((index) => Math.max(index - 1, 0));
+          } else if (event.key === 'Enter') {
+            if (open && matches[activeIndex]) {
+              event.preventDefault();
+              choose(matches[activeIndex].value);
+            } else if (text.trim()) {
+              event.preventDefault();
+              commitTyped();
+            }
+          } else if (event.key === 'Escape') {
+            setDraft(null);
+            setOpen(false);
+          }
         }}
-        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
       />
       {open ? (
         <ul
-          id={`search-list-${label}`}
+          id={listId}
           role="listbox"
-          className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+          className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
         >
           <li>
             <button
               type="button"
               className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                onChange('');
-                setOpen(false);
-              }}
+              onClick={() => choose('')}
             >
               Toutes
             </button>
           </li>
-          {matches.map((option) => (
+          {matches.map((option, index) => (
             <li key={option.value}>
               <button
                 type="button"
                 role="option"
                 aria-selected={option.value === value}
-                className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
+                className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
+                  index === activeIndex ? 'bg-slate-50' : ''
+                }`}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  onChange(option.value);
-                  setQuery('');
-                  setOpen(false);
-                }}
+                onClick={() => choose(option.value)}
               >
                 {option.label}
               </button>

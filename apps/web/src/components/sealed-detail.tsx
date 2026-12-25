@@ -52,9 +52,14 @@ export function SealedDetail({ id }: { id: string }) {
 
   return (
     <div className="mt-6">
-      <Link href="/sealed" className="text-sm font-medium text-sky-800">
-        Retour aux produits scellés
-      </Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/sealed" className="text-sm font-medium text-sky-800">
+          Retour aux produits scellés
+        </Link>
+        <Link href="/cards" className="text-sm font-medium text-sky-800">
+          Catalogue des cartes
+        </Link>
+      </div>
       {status === 'loading' ? (
         <p role="status" className="mt-6 text-slate-600">
           Chargement du produit

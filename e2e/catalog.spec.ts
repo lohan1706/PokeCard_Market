@@ -6,12 +6,14 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
     await expect(page.getByText(/\d+ cartes/)).toBeVisible();
 
+    await page.getByLabel('Langue').selectOption('fr');
+    await expect(page).toHaveURL(/language=fr/);
     await page.getByRole('textbox', { name: 'Nom' }).fill('Dracaufeu');
     await page.getByRole('combobox', { name: 'Extension' }).fill('15');
     await expect(page.getByRole('option', { name: '151' }).first()).toBeVisible();
     await page.getByRole('combobox', { name: 'Extension' }).fill('Set de Base');
-    await page.getByRole('option', { name: 'Set de Base' }).click();
     await page.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/set=base1/);
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();
     await page.getByRole('link', { name: /Dracaufeu/ }).click();
     await expect(page).toHaveURL(/\/cards\/[0-9a-f-]{36}$/);
@@ -23,6 +25,20 @@ test.describe('catalog', () => {
 
     await page.goto('/sealed');
     await expect(page.getByRole('heading', { name: 'Produits scellés' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Cartes' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Langue')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Extension' }).fill('15');
+    await expect(page.getByRole('option', { name: /151/ }).first()).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Navigation principale' })
+      .getByRole('link', { name: 'Cartes' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
+    await page.goto('/sealed');
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
     await page.getByRole('button', { name: 'ETB' }).click();
     await expect(page.getByText(/\d+ produits/)).toBeVisible();

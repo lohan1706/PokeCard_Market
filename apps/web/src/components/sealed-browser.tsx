@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
+import { LANGUAGE_LABELS } from '@/lib/languages';
+import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
 
 const CATEGORY_LABELS: Record<string, string> = {
   'Pokémon Blisters': 'Blisters',
@@ -40,7 +42,8 @@ type SealedPage = {
 
 type SealedFilters = {
   categories: string[];
-  sets: Array<{ code: string; name: string }>;
+  sets: Array<{ code: string; name: string; language: string }>;
+  languages: string[];
 };
 
 function basisLabel(basis: string | null): string {
@@ -50,12 +53,23 @@ function basisLabel(basis: string | null): string {
   return '';
 }
 
+function setOptions(filters: SealedFilters | null, language: string): SearchOption[] {
+  return (filters?.sets ?? [])
+    .filter((set) => !language || set.language === language)
+    .map((set) => ({
+      value: set.code,
+      label: language ? set.name : `${set.name} · ${LANGUAGE_LABELS[set.language] ?? set.language}`,
+      keywords: `${set.code} ${set.name} ${set.language} ${LANGUAGE_LABELS[set.language] ?? ''}`,
+    }));
+}
+
 export function SealedBrowser() {
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [set, setSet] = useState('');
+  const [language, setLanguage] = useState('');
   const [page, setPage] = useState(1);
-  const requestKey = `${name}|${category}|${set}|${page}`;
+  const requestKey = `${name}|${category}|${set}|${language}|${page}`;
   const [snapshot, setSnapshot] = useState<{
     key: string;
     status: 'loading' | 'error' | 'ready';
@@ -78,6 +92,7 @@ export function SealedBrowser() {
     if (name) params.set('name', name);
     if (category) params.set('category', category);
     if (set) params.set('set', set);
+    if (language) params.set('language', language);
     params.set('page', String(page));
     Promise.all([
       fetch(buildApiUrl(`/sealed?${params.toString()}`), {
@@ -104,20 +119,29 @@ export function SealedBrowser() {
         setSnapshot({ key: requestKey, status: 'error', data: null, filters: null });
       });
     return () => controller.abort();
-  }, [name, category, set, page, requestKey]);
+  }, [name, category, set, language, page, requestKey]);
 
   const status = snapshot.status;
   const data = snapshot.data;
   const filters = snapshot.filters;
+  const extensions = setOptions(filters, language);
+  const languages = filters?.languages?.length
+    ? filters.languages
+    : (['fr', 'en', 'it', 'ja', 'zh'] as string[]);
 
   return (
     <div className="mt-8">
       <form
-        className="grid gap-3 md:grid-cols-4"
+        className="grid gap-3 md:grid-cols-5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
+          const nextLanguage = String(form.get('language') ?? '');
+          const nextSets = setOptions(filters, nextLanguage);
+          const currentSet = set && nextSets.some((option) => option.value === set) ? set : '';
           setName(String(form.get('name') ?? '').trim());
+          setLanguage(nextLanguage);
+          setSet(resolveSearchValue(nextSets, String(form.get('set') ?? ''), currentSet));
           setPage(1);
         }}
       >
@@ -127,6 +151,7 @@ export function SealedBrowser() {
             name="name"
             defaultValue={name}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            placeholder="ETB, booster…"
           />
         </label>
         <label className="text-sm text-slate-700">
@@ -147,20 +172,38 @@ export function SealedBrowser() {
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-700">
-          Extension
+        <SearchSelect
+          label="Extension"
+          name="set"
+          value={set}
+          onChange={(next) => {
+            setSet(next);
+            setPage(1);
+          }}
+          placeholder="151, Set de Base…"
+          options={extensions}
+        />
+        <label className="text-sm text-slate-700" htmlFor="sealed-language">
+          Langue
           <select
-            value={set}
+            id="sealed-language"
+            name="language"
+            value={language}
             onChange={(event) => {
-              setSet(event.target.value);
+              const nextLanguage = event.target.value;
+              const allowed = setOptions(filters, nextLanguage);
+              setLanguage(nextLanguage);
+              if (set && !allowed.some((option) => option.value === set)) {
+                setSet('');
+              }
               setPage(1);
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
           >
             <option value="">Toutes</option>
-            {filters?.sets.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.name}
+            {languages.map((item) => (
+              <option key={item} value={item}>
+                {LANGUAGE_LABELS[item] ?? item}
               </option>
             ))}
           </select>

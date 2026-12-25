@@ -6,6 +6,7 @@ export type SealedQuery = {
   name?: string;
   set?: string;
   category?: string;
+  language?: string;
   page: number;
   pageSize: number;
 };
@@ -18,7 +19,14 @@ export class SealedService {
     const where: Prisma.SealedProductWhereInput = {
       ...(query.name ? { name: { contains: query.name, mode: 'insensitive' } } : {}),
       ...(query.category ? { category: query.category } : {}),
-      ...(query.set ? { set: { code: query.set } } : {}),
+      ...(query.set || query.language
+        ? {
+            set: {
+              ...(query.set ? { code: query.set } : {}),
+              ...(query.language ? { language: query.language } : {}),
+            },
+          }
+        : {}),
     };
     const [total, items] = await Promise.all([
       this.prisma.sealedProduct.count({ where }),
@@ -117,7 +125,7 @@ export class SealedService {
   }
 
   async filters() {
-    const [categories, sets] = await Promise.all([
+    const [categories, sets, languages] = await Promise.all([
       this.prisma.sealedProduct.findMany({
         distinct: ['category'],
         select: { category: true },
@@ -128,10 +136,17 @@ export class SealedService {
         select: { code: true, name: true, language: true },
         orderBy: { name: 'asc' },
       }),
+      this.prisma.set.findMany({
+        where: { sealedProducts: { some: {} } },
+        distinct: ['language'],
+        select: { language: true },
+        orderBy: { language: 'asc' },
+      }),
     ]);
     return {
       categories: categories.map((row) => row.category),
       sets,
+      languages: languages.map((row) => row.language),
     };
   }
 }
