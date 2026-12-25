@@ -1,3 +1,5 @@
+import { canonicalSetKey } from './set-key';
+
 export type CatalogMoney = {
   amount: string;
   currency: string;
@@ -36,6 +38,7 @@ export type CatalogCard = {
   };
   variants: CatalogVariant[];
   conditions: Array<{ code: string; label: string; coefficient: string }>;
+  languages?: Array<{ language: string; id: string }>;
 };
 
 export type CatalogPage = {
@@ -47,7 +50,13 @@ export type CatalogPage = {
 };
 
 export type CatalogFilters = {
-  sets: Array<{ code: string; name: string; language: string }>;
+  sets: Array<{
+    code: string;
+    name: string;
+    languages: string[];
+    names: string[];
+    labels?: Record<string, string>;
+  }>;
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;
@@ -95,7 +104,7 @@ export function catalogQueryFromParams(
   const page = Number(one(params.page));
   return {
     name: one(params.name).trim(),
-    set: one(params.set).trim(),
+    set: canonicalSetKey(one(params.set).trim()),
     rarity: one(params.rarity).trim(),
     language: one(params.language).trim(),
     variant: one(params.variant).trim(),

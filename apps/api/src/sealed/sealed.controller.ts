@@ -1,4 +1,12 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator';
 import { SealedService } from './sealed.service';
@@ -15,6 +23,7 @@ export class SealedController {
     @Query('name') name?: string,
     @Query('set') set?: string,
     @Query('category') category?: string,
+    @Query('language') language?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ) {
@@ -24,6 +33,7 @@ export class SealedController {
       name: name?.trim() || undefined,
       set: set?.trim() || undefined,
       category: category?.trim() || undefined,
+      language: language?.trim() || undefined,
       page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
       pageSize: Number.isInteger(parsedSize) && parsedSize > 0 ? Math.min(parsedSize, 48) : 24,
     });
@@ -35,6 +45,14 @@ export class SealedController {
     return this.sealed.filters();
   }
 
+  @Get(':id/image')
+  @Header('Cache-Control', 'public, max-age=86400')
+  @ApiOkResponse({ description: 'Photo du produit scellé' })
+  async image(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    const image = await this.sealed.image(id);
+    return new StreamableFile(image.bytes, { type: image.contentType });
+  }
+
   @Get(':id/history')
   @ApiOkResponse({ description: 'Historique quotidien du prix Cardmarket' })
   history(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
@@ -43,7 +61,10 @@ export class SealedController {
 
   @Get(':id')
   @ApiOkResponse({ description: 'Détail d’un produit scellé' })
-  detail(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    return this.sealed.detail(id);
+  detail(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query('language') language?: string,
+  ) {
+    return this.sealed.detail(id, language?.trim() || undefined);
   }
 }

@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
+import { LANGUAGE_LABELS } from '@/lib/languages';
+import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
+import { SealedFace } from './sealed-face';
 
 const CATEGORY_LABELS: Record<string, string> = {
   'Pokémon Blisters': 'Blisters',
@@ -28,6 +31,7 @@ type SealedItem = {
   currency: string | null;
   priceBasis: string | null;
   capturedOn: string | null;
+  imageUrl: string | null;
   set: { code: string; name: string } | null;
 };
 
@@ -40,7 +44,15 @@ type SealedPage = {
 
 type SealedFilters = {
   categories: string[];
-  sets: Array<{ code: string; name: string }>;
+  sets: Array<{
+    code: string;
+    name: string;
+    languages: string[];
+    names: string[];
+    labels?: Record<string, string>;
+    categoriesByLanguage?: Record<string, string[]>;
+  }>;
+  languages: string[];
 };
 
 function basisLabel(basis: string | null): string {
@@ -50,12 +62,57 @@ function basisLabel(basis: string | null): string {
   return '';
 }
 
+function setCategories(set: SealedFilters['sets'][number], language: string): string[] {
+  const byLanguage = set.categoriesByLanguage ?? {};
+  if (language) {
+    return byLanguage[language] ?? [];
+  }
+  return [...new Set(Object.values(byLanguage).flat())];
+}
+
+function setOptions(
+  filters: SealedFilters | null,
+  language: string,
+  category: string,
+): SearchOption[] {
+  return (filters?.sets ?? [])
+    .filter((set) => !language || set.languages.includes(language))
+    .filter((set) => !category || setCategories(set, language).includes(category))
+    .map((set) => ({
+      value: set.code,
+      label: (language && set.labels?.[language]) || set.name,
+      keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+    }));
+}
+
+function categoryOptions(
+  filters: SealedFilters | null,
+  language: string,
+  setCode: string,
+): string[] {
+  const categories = filters?.categories ?? [];
+  if (!setCode) {
+    if (!language) {
+      return categories;
+    }
+    const available = new Set((filters?.sets ?? []).flatMap((set) => setCategories(set, language)));
+    return categories.filter((category) => available.has(category));
+  }
+  const selected = filters?.sets.find((set) => set.code === setCode);
+  if (!selected) {
+    return [];
+  }
+  const available = new Set(setCategories(selected, language));
+  return categories.filter((category) => available.has(category));
+}
+
 export function SealedBrowser() {
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [set, setSet] = useState('');
+  const [language, setLanguage] = useState('');
   const [page, setPage] = useState(1);
-  const requestKey = `${name}|${category}|${set}|${page}`;
+  const requestKey = `${name}|${category}|${set}|${language}|${page}`;
   const [snapshot, setSnapshot] = useState<{
     key: string;
     status: 'loading' | 'error' | 'ready';
@@ -78,6 +135,7 @@ export function SealedBrowser() {
     if (name) params.set('name', name);
     if (category) params.set('category', category);
     if (set) params.set('set', set);
+    if (language) params.set('language', language);
     params.set('page', String(page));
     Promise.all([
       fetch(buildApiUrl(`/sealed?${params.toString()}`), {
@@ -104,20 +162,34 @@ export function SealedBrowser() {
         setSnapshot({ key: requestKey, status: 'error', data: null, filters: null });
       });
     return () => controller.abort();
-  }, [name, category, set, page, requestKey]);
+  }, [name, category, set, language, page, requestKey]);
 
   const status = snapshot.status;
   const data = snapshot.data;
   const filters = snapshot.filters;
+  const extensions = setOptions(filters, language, category);
+  const categories = categoryOptions(filters, language, set);
+  const languages = filters?.languages?.length
+    ? filters.languages
+    : (['fr', 'en', 'it', 'ja', 'zh'] as string[]);
 
   return (
     <div className="mt-8">
       <form
-        className="grid gap-3 md:grid-cols-4"
+        className="grid gap-3 md:grid-cols-5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
+          const nextLanguage = String(form.get('language') ?? '');
+          const nextSets = setOptions(filters, nextLanguage, category);
+          const nextSet = resolveSearchValue(nextSets, String(form.get('set') ?? ''), set);
+          const nextCategories = categoryOptions(filters, nextLanguage, nextSet);
           setName(String(form.get('name') ?? '').trim());
+          setLanguage(nextLanguage);
+          setSet(nextSet);
+          if (category && !nextCategories.includes(category)) {
+            setCategory('');
+          }
           setPage(1);
         }}
       >
@@ -127,6 +199,7 @@ export function SealedBrowser() {
             name="name"
             defaultValue={name}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            placeholder="ETB, booster…"
           />
         </label>
         <label className="text-sm text-slate-700">
@@ -134,33 +207,63 @@ export function SealedBrowser() {
           <select
             value={category}
             onChange={(event) => {
-              setCategory(event.target.value);
+              const nextCategory = event.target.value;
+              const allowed = setOptions(filters, language, nextCategory);
+              setCategory(nextCategory);
+              if (set && !allowed.some((option) => option.value === set)) {
+                setSet('');
+              }
               setPage(1);
             }}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
           >
             <option value="">Toutes</option>
-            {filters?.categories.map((item) => (
+            {categories.map((item) => (
               <option key={item} value={item}>
                 {categoryLabel(item)}
               </option>
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-700">
-          Extension
+        <SearchSelect
+          label="Extension"
+          name="set"
+          value={set}
+          onChange={(next) => {
+            setSet(next);
+            const nextCategories = categoryOptions(filters, language, next);
+            if (category && !nextCategories.includes(category)) {
+              setCategory('');
+            }
+            setPage(1);
+          }}
+          placeholder="151, Set de Base…"
+          options={extensions}
+        />
+        <label className="text-sm text-slate-700" htmlFor="sealed-language">
+          Langue
           <select
-            value={set}
+            id="sealed-language"
+            name="language"
+            value={language}
             onChange={(event) => {
-              setSet(event.target.value);
+              const nextLanguage = event.target.value;
+              const allowed = setOptions(filters, nextLanguage, category);
+              const nextSet = set && allowed.some((option) => option.value === set) ? set : '';
+              const nextCategories = categoryOptions(filters, nextLanguage, nextSet);
+              setLanguage(nextLanguage);
+              setSet(nextSet);
+              if (category && !nextCategories.includes(category)) {
+                setCategory('');
+              }
               setPage(1);
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
           >
             <option value="">Toutes</option>
-            {filters?.sets.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.name}
+            {languages.map((item) => (
+              <option key={item} value={item}>
+                {LANGUAGE_LABELS[item] ?? item}
               </option>
             ))}
           </select>
@@ -181,12 +284,16 @@ export function SealedBrowser() {
         >
           Tous
         </button>
-        {(filters?.categories ?? []).map((item) => (
+        {categories.map((item) => (
           <button
             key={item}
             type="button"
             onClick={() => {
+              const allowed = setOptions(filters, language, item);
               setCategory(item);
+              if (set && !allowed.some((option) => option.value === set)) {
+                setSet('');
+              }
               setPage(1);
             }}
             className={`rounded-full px-3 py-1 text-sm ${category === item ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
@@ -212,17 +319,28 @@ export function SealedBrowser() {
           <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
             {data.items.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3">
-                <div>
-                  <Link
-                    href={`/sealed/${item.id}`}
-                    className="font-medium text-sky-800 hover:underline"
-                  >
-                    {item.name}
-                  </Link>
-                  <p className="text-sm text-slate-500">
-                    {categoryLabel(item.category)}
-                    {item.set ? ` · ${item.set.name}` : ''}
-                  </p>
+                <div className="flex items-center gap-4">
+                  <SealedFace
+                    name={item.name}
+                    category={categoryLabel(item.category)}
+                    imageUrl={item.imageUrl}
+                  />
+                  <div>
+                    <Link
+                      href={
+                        language
+                          ? `/sealed/${item.id}?language=${encodeURIComponent(language)}`
+                          : `/sealed/${item.id}`
+                      }
+                      className="font-medium text-sky-800 hover:underline"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="text-sm text-slate-500">
+                      {categoryLabel(item.category)}
+                      {item.set ? ` · ${item.set.name}` : ''}
+                    </p>
+                  </div>
                 </div>
                 <p className="text-right font-medium">
                   {item.market ? `${item.market} €` : 'Prix indisponible'}

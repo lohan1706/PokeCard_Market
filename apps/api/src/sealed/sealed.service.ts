@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { groupSets, resolveSetCodes } from '../catalog/set-group';
+import { fetchSealedImage } from './sealed-image';
+import { defaultSealedLanguage, sealedLanguages, sealedMatchKey } from './sealed-language';
 
 export type SealedQuery = {
   name?: string;
   set?: string;
   category?: string;
+  language?: string;
   page: number;
   pageSize: number;
 };
@@ -15,10 +19,18 @@ export class SealedService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(query: SealedQuery) {
+    const setCodes = query.set ? await this.matchingSetCodes(query.set) : undefined;
     const where: Prisma.SealedProductWhereInput = {
       ...(query.name ? { name: { contains: query.name, mode: 'insensitive' } } : {}),
       ...(query.category ? { category: query.category } : {}),
-      ...(query.set ? { set: { code: query.set } } : {}),
+      ...(setCodes || query.language
+        ? {
+            set: {
+              ...(setCodes ? { code: { in: setCodes } } : {}),
+              ...(query.language ? { language: query.language } : {}),
+            },
+          }
+        : {}),
     };
     const [total, items] = await Promise.all([
       this.prisma.sealedProduct.count({ where }),
@@ -46,6 +58,7 @@ export class SealedService {
           name: item.name,
           category: item.category,
           cardmarketProductId: item.cardmarketProductId,
+          imageUrl: `/api/v1/sealed/${item.id}/image`,
           set: item.set,
           market: price ? price.market.toFixed(2) : null,
           low: price?.low ? price.low.toFixed(2) : null,
@@ -62,7 +75,7 @@ export class SealedService {
     };
   }
 
-  async detail(id: string) {
+  async detail(id: string, language?: string) {
     const item = await this.prisma.sealedProduct.findUnique({
       where: { id },
       include: {
@@ -77,17 +90,50 @@ export class SealedService {
     if (!item) {
       throw new NotFoundException('Produit scellé introuvable');
     }
-    const price = item.prices[0];
+    const family = await this.languageFamily(item);
+    const requested = language?.trim() || defaultSealedLanguage(item.name, item.set?.language);
+    const selected =
+      family.find((entry) => entry.language === requested) ??
+      family.find((entry) => entry.id === item.id) ??
+      family[0];
+    const current =
+      selected?.id === item.id ? item : await this.loadDetail(selected?.id ?? item.id);
+    if (!current) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    const price = current.prices[0];
     return {
-      id: item.id,
-      name: item.name,
-      category: item.category,
-      cardmarketProductId: item.cardmarketProductId,
-      set: item.set,
+      id: current.id,
+      name: current.name,
+      category: current.category,
+      cardmarketProductId: current.cardmarketProductId,
+      imageUrl: `/api/v1/sealed/${current.id}/image`,
+      set: current.set,
+      language: selected?.language ?? defaultSealedLanguage(current.name, current.set?.language),
+      languages: family.map((entry) => ({
+        language: entry.language,
+        id: entry.id,
+        market: entry.market,
+      })),
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
     };
+  }
+
+  async image(id: string) {
+    const item = await this.prisma.sealedProduct.findUnique({
+      where: { id },
+      select: { category: true, cardmarketProductId: true },
+    });
+    if (!item) {
+      throw new NotFoundException('Produit scellé introuvable');
+    }
+    const image = await fetchSealedImage(item.category, item.cardmarketProductId);
+    if (!image) {
+      throw new NotFoundException('Image du produit indisponible');
+    }
+    return image;
   }
 
   async history(id: string) {
@@ -117,7 +163,7 @@ export class SealedService {
   }
 
   async filters() {
-    const [categories, sets] = await Promise.all([
+    const [categories, sets, languages, links] = await Promise.all([
       this.prisma.sealedProduct.findMany({
         distinct: ['category'],
         select: { category: true },
@@ -128,10 +174,120 @@ export class SealedService {
         select: { code: true, name: true, language: true },
         orderBy: { name: 'asc' },
       }),
+      this.prisma.set.findMany({
+        where: { sealedProducts: { some: {} } },
+        distinct: ['language'],
+        select: { language: true },
+        orderBy: { language: 'asc' },
+      }),
+      this.prisma.sealedProduct.findMany({
+        where: { setId: { not: null } },
+        select: {
+          category: true,
+          set: { select: { code: true, language: true } },
+        },
+      }),
     ]);
+    const grouped = groupSets(sets);
+    const groupBySetCode = new Map<string, string>();
+    for (const group of grouped) {
+      for (const code of group.codes) {
+        groupBySetCode.set(code, group.code);
+      }
+    }
+    const categoriesByCode = new Map<string, Record<string, Set<string>>>();
+    for (const link of links) {
+      if (!link.set) {
+        continue;
+      }
+      const groupCode = groupBySetCode.get(link.set.code);
+      if (!groupCode) {
+        continue;
+      }
+      const byLanguage = categoriesByCode.get(groupCode) ?? {};
+      const current = byLanguage[link.set.language] ?? new Set<string>();
+      current.add(link.category);
+      byLanguage[link.set.language] = current;
+      categoriesByCode.set(groupCode, byLanguage);
+    }
     return {
       categories: categories.map((row) => row.category),
-      sets,
+      sets: grouped.map((set) => ({
+        code: set.code,
+        name: set.name,
+        languages: set.languages,
+        names: set.names,
+        labels: set.labels,
+        categoriesByLanguage: Object.fromEntries(
+          Object.entries(categoriesByCode.get(set.code) ?? {}).map(([language, values]) => [
+            language,
+            [...values].sort(),
+          ]),
+        ),
+      })),
+      languages: languages.map((row) => row.language),
     };
+  }
+
+  private async loadDetail(id: string) {
+    return this.prisma.sealedProduct.findUnique({
+      where: { id },
+      include: {
+        set: { select: { code: true, name: true, language: true } },
+        prices: {
+          where: { currency: 'EUR' },
+          orderBy: { capturedOn: 'desc' },
+          take: 1,
+        },
+      },
+    });
+  }
+
+  private async languageFamily(item: {
+    id: string;
+    name: string;
+    category: string;
+    set: { language: string } | null;
+  }) {
+    const key = sealedMatchKey(item.name, item.category);
+    const candidates = await this.prisma.sealedProduct.findMany({
+      where: { category: item.category },
+      select: {
+        id: true,
+        name: true,
+        category: true,
+        set: { select: { language: true } },
+        prices: {
+          where: { currency: 'EUR' },
+          orderBy: { capturedOn: 'desc' },
+          take: 1,
+          select: { market: true },
+        },
+      },
+    });
+    const family = new Map<string, { language: string; id: string; market: string | null }>();
+    for (const candidate of candidates) {
+      if (sealedMatchKey(candidate.name, candidate.category) !== key) {
+        continue;
+      }
+      const market = candidate.prices[0]?.market.toFixed(2) ?? null;
+      for (const language of sealedLanguages(candidate.name, candidate.set?.language)) {
+        if (!family.has(language) || candidate.id === item.id) {
+          family.set(language, { language, id: candidate.id, market });
+        }
+      }
+    }
+    const order = ['fr', 'en', 'it', 'ja', 'zh'];
+    return [...family.values()].sort(
+      (left, right) => order.indexOf(left.language) - order.indexOf(right.language),
+    );
+  }
+
+  private async matchingSetCodes(requested: string): Promise<string[]> {
+    const sets = await this.prisma.set.findMany({
+      where: { sealedProducts: { some: {} } },
+      select: { code: true, name: true, language: true },
+    });
+    return resolveSetCodes(sets, requested);
   }
 }

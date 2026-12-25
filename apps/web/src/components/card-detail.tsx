@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { formatMarket, isCatalogCard, type CatalogCard } from '@/lib/catalog';
+import { LANGUAGE_LABELS } from '@/lib/languages';
 import { CardFace } from './card-face';
 import { PriceChart } from './price-chart';
 
 export function CardDetail({ id }: { id: string }) {
+  const router = useRouter();
   const [snapshot, setSnapshot] = useState<{
     id: string;
     status: 'loading' | 'error' | 'missing' | 'ready';
@@ -113,9 +116,34 @@ export function CardDetail({ id }: { id: string }) {
             </p>
             <p className="mt-2 text-slate-600">
               {snapshot.card.supertype ?? 'Carte'}
-              {snapshot.card.subtypes.length > 0 ? ` · ${snapshot.card.subtypes.join(', ')}` : ''} ·
-              langue {snapshot.card.set.language}
+              {snapshot.card.subtypes.length > 0 ? ` · ${snapshot.card.subtypes.join(', ')}` : ''}
             </p>
+            {(snapshot.card.languages?.length ?? 0) > 0 ? (
+              <label className="mt-4 block text-sm text-slate-700" htmlFor="card-detail-language">
+                Langue
+                <select
+                  id="card-detail-language"
+                  value={snapshot.card.set.language}
+                  onChange={(event) => {
+                    const next = snapshot.card?.languages?.find(
+                      (entry) => entry.language === event.target.value,
+                    );
+                    if (next) {
+                      router.push(`/cards/${next.id}`);
+                    }
+                  }}
+                  className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2"
+                >
+                  {snapshot.card.languages?.map((entry) => (
+                    <option key={entry.id} value={entry.language}>
+                      {LANGUAGE_LABELS[entry.language] ?? entry.language}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="mt-2 text-slate-600">langue {snapshot.card.set.language}</p>
+            )}
             <p className="mt-6 text-sm font-medium tracking-wide text-slate-500 uppercase">
               Variantes
             </p>

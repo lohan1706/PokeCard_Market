@@ -9,7 +9,7 @@ const MIN_EUR_PRICE = Prisma.sql`(
   WHERE cv."cardId" = c.id
 )`;
 
-export function catalogFilterSql(query: CatalogQuery): Prisma.Sql {
+export function catalogFilterSql(query: CatalogQuery, setCodes?: string[]): Prisma.Sql {
   const parts: Prisma.Sql[] = [];
   if (query.name) {
     const pattern = likePattern(query.name);
@@ -17,7 +17,11 @@ export function catalogFilterSql(query: CatalogQuery): Prisma.Sql {
       Prisma.sql`(c.name ILIKE ${pattern} ESCAPE '\\' OR c.number ILIKE ${pattern} ESCAPE '\\')`,
     );
   }
-  if (query.set) {
+  if (setCodes) {
+    parts.push(
+      setCodes.length === 0 ? Prisma.sql`FALSE` : Prisma.sql`s.code IN (${Prisma.join(setCodes)})`,
+    );
+  } else if (query.set) {
     parts.push(Prisma.sql`s.code = ${query.set}`);
   }
   if (query.rarity) {

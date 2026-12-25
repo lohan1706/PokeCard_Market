@@ -6,6 +6,7 @@ import type { ConditionQuote } from './condition-price';
 import type { CatalogQuery } from './catalog.query';
 import { catalogCardSelect } from './catalog.select';
 import { catalogFilterSql, catalogOrderSql } from './catalog.sql';
+import { groupSets, resolveSetCodes } from './set-group';
 
 export type CatalogPage = {
   items: CatalogCard[];
@@ -16,7 +17,13 @@ export type CatalogPage = {
 };
 
 export type CatalogFilters = {
-  sets: Array<{ code: string; name: string; language: string }>;
+  sets: Array<{
+    code: string;
+    name: string;
+    languages: string[];
+    names: string[];
+    labels: Record<string, string>;
+  }>;
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;
@@ -28,7 +35,8 @@ export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(query: CatalogQuery): Promise<CatalogPage> {
-    const where = catalogFilterSql(query);
+    const setCodes = query.set ? await this.matchingSetCodes(query.set) : undefined;
+    const where = catalogFilterSql(query, setCodes);
     const orderBy = catalogOrderSql(query);
     const skip = (query.page - 1) * query.pageSize;
     const [countRows, idRows] = await Promise.all([
@@ -73,7 +81,27 @@ export class CatalogService {
     if (!card) {
       throw new NotFoundException('Carte introuvable');
     }
-    return presentCard(card, await this.conditionQuotes());
+    const presented = presentCard(card, await this.conditionQuotes());
+    return {
+      ...presented,
+      languages: await this.cardLanguages(card.id, card.set.code, card.number),
+    };
+  }
+
+  private async cardLanguages(cardId: string, setCode: string, number: string) {
+    const sets = await this.prisma.set.findMany({
+      select: { code: true, name: true, language: true },
+    });
+    const codes = resolveSetCodes(sets, setCode);
+    const siblings = await this.prisma.card.findMany({
+      where: { number, set: { code: { in: codes.length > 0 ? codes : [setCode] } } },
+      select: { id: true, set: { select: { language: true } } },
+    });
+    const order = ['fr', 'en', 'it', 'ja', 'zh'];
+    const languages = siblings
+      .map((sibling) => ({ language: sibling.set.language, id: sibling.id }))
+      .sort((left, right) => order.indexOf(left.language) - order.indexOf(right.language));
+    return languages.length > 0 ? languages : [{ language: '', id: cardId }];
   }
 
   async history(id: string, variantCode?: string) {
@@ -135,12 +163,25 @@ export class CatalogService {
     ]);
 
     return {
-      sets,
+      sets: groupSets(sets).map((set) => ({
+        code: set.code,
+        name: set.name,
+        languages: set.languages,
+        names: set.names,
+        labels: set.labels,
+      })),
       rarities: rarities.flatMap((row) => (row.rarity ? [row.rarity] : [])),
       languages: languages.map((row) => row.language),
       variants,
       conditions,
     };
+  }
+
+  private async matchingSetCodes(requested: string): Promise<string[]> {
+    const sets = await this.prisma.set.findMany({
+      select: { code: true, name: true, language: true },
+    });
+    return resolveSetCodes(sets, requested);
   }
 
   private async conditionQuotes(): Promise<ConditionQuote[]> {
