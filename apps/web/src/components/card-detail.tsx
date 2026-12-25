@@ -85,26 +85,40 @@ export function CardDetail({ id }: { id: string }) {
             ) : (
               <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
                 {snapshot.card.variants.map((variant) => (
-                  <li key={variant.code} className="flex items-center justify-between px-4 py-3">
-                    <span>{variant.name}</span>
-                    <span className="text-right font-medium">
-                      {variant.market && variant.currency
-                        ? formatMarket({ amount: variant.market, currency: variant.currency })
-                        : 'Prix indisponible'}
-                      {variant.capturedOn ? (
-                        <span className="mt-1 block text-xs font-normal text-slate-500">
-                          Relevé du {variant.capturedOn}
-                          {variant.source ? ` · ${variant.source}` : ''}
-                          {variant.priceBasis === 'TREND'
-                            ? ' · trend'
-                            : variant.priceBasis === 'AVG'
-                              ? ' · moyenne'
-                              : variant.priceBasis === 'LOW'
-                                ? ' · prix bas'
-                                : ''}
-                        </span>
-                      ) : null}
-                    </span>
+                  <li key={variant.code} className="px-4 py-3">
+                    <div className="flex items-center justify-between">
+                      <span>{variant.name}</span>
+                      <span className="text-right font-medium">
+                        {variant.market && variant.currency
+                          ? formatMarket({ amount: variant.market, currency: variant.currency })
+                          : 'Prix indisponible'}
+                        {variant.capturedOn ? (
+                          <span className="mt-1 block text-xs font-normal text-slate-500">
+                            Référence tous états · {variant.capturedOn}
+                            {variant.source ? ` · ${variant.source}` : ''}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                    {variant.conditions?.length ? (
+                      <ul className="mt-3 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+                        {variant.conditions.map((condition) => (
+                          <li key={condition.code} className="flex justify-between gap-3">
+                            <span>
+                              {condition.code} · {condition.label}
+                            </span>
+                            <span>
+                              {variant.currency
+                                ? formatMarket({
+                                    amount: condition.amount,
+                                    currency: variant.currency,
+                                  })
+                                : condition.amount}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </li>
                 ))}
               </ul>

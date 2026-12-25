@@ -17,6 +17,7 @@ describe('catalog view', () => {
         rarity: '',
         language: 'fr',
         variant: 'REVERSE',
+        condition: '',
         sort: 'price',
         direction: 'desc',
         page: 2,

@@ -12,6 +12,7 @@ export type CatalogQueryInput = {
   rarity?: string;
   language?: string;
   variant?: string;
+  condition?: string;
   sort?: string;
   direction?: string;
   page?: number;
@@ -24,6 +25,7 @@ export type CatalogQuery = {
   rarity?: string;
   language?: string;
   variant?: string;
+  condition?: string;
   sort: CatalogSort;
   direction: CatalogDirection;
   page: number;
@@ -61,6 +63,7 @@ export function normalizeCatalogQuery(input: CatalogQueryInput): CatalogQuery {
     rarity: blankToUndefined(input.rarity),
     language: blankToUndefined(input.language),
     variant: blankToUndefined(input.variant),
+    condition: blankToUndefined(input.condition)?.toUpperCase(),
     sort,
     direction: isDirection(input.direction) ? input.direction : defaultDirection(sort),
     page,

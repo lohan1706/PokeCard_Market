@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { presentCard, type CatalogCard } from './catalog.presenter';
+import type { ConditionQuote } from './condition-price';
 import type { CatalogQuery } from './catalog.query';
 import { catalogCardSelect } from './catalog.select';
 import { catalogFilterSql, catalogOrderSql } from './catalog.sql';
@@ -19,6 +20,7 @@ export type CatalogFilters = {
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;
+  conditions: ConditionQuote[];
 };
 
 @Injectable()
@@ -60,7 +62,7 @@ export class CatalogService {
       const card = byId.get(id);
       return card ? [card] : [];
     });
-    return this.page(ordered, total, query);
+    return this.page(ordered, total, query, await this.conditionQuotes());
   }
 
   async detail(id: string): Promise<CatalogCard> {
@@ -71,11 +73,11 @@ export class CatalogService {
     if (!card) {
       throw new NotFoundException('Carte introuvable');
     }
-    return presentCard(card);
+    return presentCard(card, await this.conditionQuotes());
   }
 
   async filters(): Promise<CatalogFilters> {
-    const [sets, rarities, languages, variants] = await Promise.all([
+    const [sets, rarities, languages, variants, conditions] = await Promise.all([
       this.prisma.set.findMany({
         select: { code: true, name: true, language: true },
         orderBy: { name: 'asc' },
@@ -95,6 +97,7 @@ export class CatalogService {
         select: { code: true, name: true },
         orderBy: { sortOrder: 'asc' },
       }),
+      this.conditionQuotes(),
     ]);
 
     return {
@@ -102,16 +105,32 @@ export class CatalogService {
       rarities: rarities.flatMap((row) => (row.rarity ? [row.rarity] : [])),
       languages: languages.map((row) => row.language),
       variants,
+      conditions,
     };
+  }
+
+  private async conditionQuotes(): Promise<ConditionQuote[]> {
+    const rows = await this.prisma.condition.findMany({
+      orderBy: { code: 'asc' },
+    });
+    const order = ['MT', 'NM', 'EX', 'GD', 'LP', 'PL', 'PO'];
+    return rows
+      .map((row) => ({
+        code: row.code,
+        label: row.label,
+        coefficient: row.coefficient.toFixed(4),
+      }))
+      .sort((left, right) => order.indexOf(left.code) - order.indexOf(right.code));
   }
 
   private page(
     cards: Prisma.CardGetPayload<{ select: typeof catalogCardSelect }>[],
     total: number,
     query: CatalogQuery,
+    conditions: ConditionQuote[] = [],
   ): CatalogPage {
     return {
-      items: cards.map((card) => presentCard(card)),
+      items: cards.map((card) => presentCard(card, conditions, query.condition)),
       page: query.page,
       pageSize: query.pageSize,
       total,

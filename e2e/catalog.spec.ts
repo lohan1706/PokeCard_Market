@@ -13,7 +13,9 @@ test.describe('catalog', () => {
     await page.getByRole('link', { name: /Dracaufeu/ }).click();
     await expect(page).toHaveURL(/\/cards\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();
-    await expect(page.getByText('349.06 €', { exact: true })).toBeVisible();
+    await expect(page.getByText('349.06 €', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('PO · Poor').first()).toBeVisible();
+    await expect(page.getByText('69.81 €').first()).toBeVisible();
 
     await page.goto('/sealed');
     await expect(page.getByRole('heading', { name: 'Produits scellés' })).toBeVisible();

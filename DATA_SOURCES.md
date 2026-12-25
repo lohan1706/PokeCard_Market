@@ -75,6 +75,8 @@ Cardmarket publie en revanche des fichiers quotidiens, sans clé :
 
 L’annonce officielle et l’article Scryfall x Cardmarket indiquent que le catalogue et les paramètres de prix sont publics et qu’une application peut les intégrer. Le prix de référence retenu est `trend` s’il est strictement positif, sinon `avg`, sinon `low`. Un prix absent reste indisponible. Ce n’est pas une cote officielle garantie, et le guide ne distingue ni l’état ni la langue.
 
+Cardmarket vend pourtant chaque exemplaire selon un état : Mint, Near Mint, Excellent, Good, Light Played, Played, Poor. Comme le guide public ne donne pas de prix par état, l’application affiche le prix de référence tous états, puis une estimation par état. Near Mint reprend le prix de référence. Les autres états appliquent un coefficient interne : Mint 1,15 ; Excellent 0,85 ; Good 0,70 ; Light Played 0,50 ; Played 0,35 ; Poor 0,20. Ces montants ne sont pas des annonces Cardmarket.
+
 Les identifiants produit viennent de `tcgdex/cards-database` (`thirdParty.cardmarket`), sous licence MIT. Les extensions et les noms français ou japonais viennent de la même base. PokéCardex interdit l’extraction de sa base : elle n’est pas utilisée.
 
 ## PokéCardex

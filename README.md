@@ -63,7 +63,7 @@ Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`.
 
 ## Catalogue réel
 
-`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Les comptes de démonstration restent disponibles.
+`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Ce guide ne sépare pas les états. La fiche carte affiche donc une estimation par état Cardmarket, de Mint à Poor. Les comptes de démonstration restent disponibles.
 
 Pour reconstruire le fichier de catalogue à partir des sources :
 

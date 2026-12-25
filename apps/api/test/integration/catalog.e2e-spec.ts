@@ -109,6 +109,23 @@ describe('catalog', () => {
     expect(detail.body.variants).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: 'HOLO', currency: 'EUR' })]),
     );
+    const holo = detail.body.variants.find((variant: { code: string }) => variant.code === 'HOLO');
+    const nearMint = holo.conditions.find((condition: { code: string }) => condition.code === 'NM');
+    const poor = holo.conditions.find((condition: { code: string }) => condition.code === 'PO');
+    expect(Number(poor.amount)).toBeLessThan(Number(nearMint.amount));
+
+    const reference = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      name: 'Dracaufeu',
+      set: 'base1',
+    });
+    const worn = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      name: 'Dracaufeu',
+      set: 'base1',
+      condition: 'PO',
+    });
+    expect(Number(worn.body.items[0].market.amount)).toBeLessThan(
+      Number(reference.body.items[0].market.amount),
+    );
     expect(findUnique).toHaveBeenCalledTimes(1);
     findUnique.mockRestore();
 
