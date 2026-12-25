@@ -6,6 +6,7 @@ import type { ConditionQuote } from './condition-price';
 import type { CatalogQuery } from './catalog.query';
 import { catalogCardSelect } from './catalog.select';
 import { catalogFilterSql, catalogOrderSql } from './catalog.sql';
+import { groupSets, resolveSetCodes } from './set-group';
 
 export type CatalogPage = {
   items: CatalogCard[];
@@ -16,7 +17,7 @@ export type CatalogPage = {
 };
 
 export type CatalogFilters = {
-  sets: Array<{ code: string; name: string; language: string }>;
+  sets: Array<{ code: string; name: string; languages: string[]; names: string[] }>;
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;
@@ -28,7 +29,8 @@ export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(query: CatalogQuery): Promise<CatalogPage> {
-    const where = catalogFilterSql(query);
+    const setCodes = query.set ? await this.matchingSetCodes(query.set) : undefined;
+    const where = catalogFilterSql(query, setCodes);
     const orderBy = catalogOrderSql(query);
     const skip = (query.page - 1) * query.pageSize;
     const [countRows, idRows] = await Promise.all([
@@ -135,12 +137,24 @@ export class CatalogService {
     ]);
 
     return {
-      sets,
+      sets: groupSets(sets).map((set) => ({
+        code: set.code,
+        name: set.name,
+        languages: set.languages,
+        names: set.names,
+      })),
       rarities: rarities.flatMap((row) => (row.rarity ? [row.rarity] : [])),
       languages: languages.map((row) => row.language),
       variants,
       conditions,
     };
+  }
+
+  private async matchingSetCodes(requested: string): Promise<string[]> {
+    const sets = await this.prisma.set.findMany({
+      select: { code: true, name: true, language: true },
+    });
+    return resolveSetCodes(sets, requested);
   }
 
   private async conditionQuotes(): Promise<ConditionQuote[]> {

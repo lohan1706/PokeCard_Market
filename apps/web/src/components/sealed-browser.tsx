@@ -42,7 +42,7 @@ type SealedPage = {
 
 type SealedFilters = {
   categories: string[];
-  sets: Array<{ code: string; name: string; language: string }>;
+  sets: Array<{ code: string; name: string; languages: string[]; names: string[] }>;
   languages: string[];
 };
 
@@ -53,14 +53,12 @@ function basisLabel(basis: string | null): string {
   return '';
 }
 
-function setOptions(filters: SealedFilters | null, language: string): SearchOption[] {
-  return (filters?.sets ?? [])
-    .filter((set) => !language || set.language === language)
-    .map((set) => ({
-      value: set.code,
-      label: language ? set.name : `${set.name} · ${LANGUAGE_LABELS[set.language] ?? set.language}`,
-      keywords: `${set.code} ${set.name} ${set.language} ${LANGUAGE_LABELS[set.language] ?? ''}`,
-    }));
+function setOptions(filters: SealedFilters | null): SearchOption[] {
+  return (filters?.sets ?? []).map((set) => ({
+    value: set.code,
+    label: set.name,
+    keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+  }));
 }
 
 export function SealedBrowser() {
@@ -124,7 +122,7 @@ export function SealedBrowser() {
   const status = snapshot.status;
   const data = snapshot.data;
   const filters = snapshot.filters;
-  const extensions = setOptions(filters, language);
+  const extensions = setOptions(filters);
   const languages = filters?.languages?.length
     ? filters.languages
     : (['fr', 'en', 'it', 'ja', 'zh'] as string[]);
@@ -137,11 +135,10 @@ export function SealedBrowser() {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
           const nextLanguage = String(form.get('language') ?? '');
-          const nextSets = setOptions(filters, nextLanguage);
-          const currentSet = set && nextSets.some((option) => option.value === set) ? set : '';
+          const nextSets = setOptions(filters);
           setName(String(form.get('name') ?? '').trim());
           setLanguage(nextLanguage);
-          setSet(resolveSearchValue(nextSets, String(form.get('set') ?? ''), currentSet));
+          setSet(resolveSearchValue(nextSets, String(form.get('set') ?? ''), set));
           setPage(1);
         }}
       >
@@ -190,12 +187,7 @@ export function SealedBrowser() {
             name="language"
             value={language}
             onChange={(event) => {
-              const nextLanguage = event.target.value;
-              const allowed = setOptions(filters, nextLanguage);
-              setLanguage(nextLanguage);
-              if (set && !allowed.some((option) => option.value === set)) {
-                setSet('');
-              }
+              setLanguage(event.target.value);
               setPage(1);
             }}
             className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"

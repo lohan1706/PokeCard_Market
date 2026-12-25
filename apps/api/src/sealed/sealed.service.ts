@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { groupSets, resolveSetCodes } from '../catalog/set-group';
 
 export type SealedQuery = {
   name?: string;
@@ -16,13 +17,14 @@ export class SealedService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(query: SealedQuery) {
+    const setCodes = query.set ? await this.matchingSetCodes(query.set) : undefined;
     const where: Prisma.SealedProductWhereInput = {
       ...(query.name ? { name: { contains: query.name, mode: 'insensitive' } } : {}),
       ...(query.category ? { category: query.category } : {}),
-      ...(query.set || query.language
+      ...(setCodes || query.language
         ? {
             set: {
-              ...(query.set ? { code: query.set } : {}),
+              ...(setCodes ? { code: { in: setCodes } } : {}),
               ...(query.language ? { language: query.language } : {}),
             },
           }
@@ -145,8 +147,21 @@ export class SealedService {
     ]);
     return {
       categories: categories.map((row) => row.category),
-      sets,
+      sets: groupSets(sets).map((set) => ({
+        code: set.code,
+        name: set.name,
+        languages: set.languages,
+        names: set.names,
+      })),
       languages: languages.map((row) => row.language),
     };
+  }
+
+  private async matchingSetCodes(requested: string): Promise<string[]> {
+    const sets = await this.prisma.set.findMany({
+      where: { sealedProducts: { some: {} } },
+      select: { code: true, name: true, language: true },
+    });
+    return resolveSetCodes(sets, requested);
   }
 }

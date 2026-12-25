@@ -72,6 +72,7 @@ describe('catalog', () => {
 
     const base = await request(app.getHttpServer()).get('/api/v1/cards').query({
       set: 'base1',
+      language: 'fr',
       sort: 'number',
       direction: 'asc',
       pageSize: 3,
@@ -80,8 +81,15 @@ describe('catalog', () => {
     expect(base.body.items).toHaveLength(3);
     expect(base.body.items[0].set.code).toBe('base1');
 
+    const allBase = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: 'base1',
+      pageSize: 1,
+    });
+    expect(allBase.body.total).toBeGreaterThan(102);
+
     const prices = await request(app.getHttpServer()).get('/api/v1/cards').query({
       set: 'base1',
+      language: 'fr',
       sort: 'price',
       direction: 'asc',
       pageSize: 8,
@@ -145,6 +153,27 @@ describe('catalog', () => {
       'REVERSE',
     );
     expect(filters.body.languages).toContain('fr');
+    expect(filters.body.sets.filter((set: { name: string }) => set.name === '151')).toHaveLength(1);
+    expect(filters.body.sets.map((set: { code: string }) => set.code)).toContain('sv03.5');
+    expect(filters.body.sets.map((set: { code: string }) => set.code)).not.toContain('en-sv03.5');
+
+    const french151 = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: 'sv03.5',
+      language: 'fr',
+      sort: 'name',
+      pageSize: 1,
+    });
+    expect(french151.body.items[0].name).toBe('Abo');
+    expect(french151.body.items[0].set.language).toBe('fr');
+
+    const english151 = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: 'sv03.5',
+      language: 'en',
+      sort: 'name',
+      pageSize: 1,
+    });
+    expect(english151.body.items[0].name).toBe('Abra');
+    expect(english151.body.items[0].set.language).toBe('en');
   });
 
   it('can use the trigram and rarity indexes when a sequential scan is disabled', async () => {
