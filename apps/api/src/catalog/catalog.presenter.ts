@@ -1,6 +1,14 @@
+import { applyConditionPrice, type ConditionQuote } from './condition-price';
+
 export type Money = {
   amount: string;
   currency: string;
+};
+
+export type ConditionPrice = {
+  code: string;
+  label: string;
+  amount: string;
 };
 
 export type CatalogVariant = {
@@ -14,6 +22,7 @@ export type CatalogVariant = {
   capturedOn: string | null;
   source: string | null;
   priceBasis: string | null;
+  conditions: ConditionPrice[];
 };
 
 export type CatalogCard = {
@@ -34,6 +43,7 @@ export type CatalogCard = {
     releaseDate: string | null;
   };
   variants: CatalogVariant[];
+  conditions: ConditionQuote[];
 };
 
 type Amount = { toString(): string };
@@ -95,13 +105,32 @@ function preferredPrice(prices: CatalogPriceRow[]): CatalogPriceRow | undefined 
   return pool[0];
 }
 
-export function presentCard(card: CatalogCardRow): CatalogCard {
+function conditionPrices(amount: string | null, conditions: ConditionQuote[]): ConditionPrice[] {
+  if (!amount) {
+    return [];
+  }
+  return conditions.map((condition) => ({
+    code: condition.code,
+    label: condition.label,
+    amount: applyConditionPrice(amount, condition.coefficient),
+  }));
+}
+
+export function presentCard(
+  card: CatalogCardRow,
+  conditions: ConditionQuote[] = [],
+  selectedCondition?: string,
+): CatalogCard {
+  const selected = conditions.find((condition) => condition.code === selectedCondition);
   const variants = card.variants.map((printing) => {
     const price = preferredPrice(printing.prices);
+    const reference = formatAmount(price?.market);
+    const market =
+      reference && selected ? applyConditionPrice(reference, selected.coefficient) : reference;
     return {
       code: printing.variant.code,
       name: printing.variant.name,
-      market: formatAmount(price?.market),
+      market,
       low: formatAmount(price?.low),
       mid: formatAmount(price?.mid),
       high: formatAmount(price?.high),
@@ -109,6 +138,7 @@ export function presentCard(card: CatalogCardRow): CatalogCard {
       capturedOn: formatDay(price?.capturedOn ?? null),
       source: price?.provider.name ?? null,
       priceBasis: price?.priceBasis ?? null,
+      conditions: conditionPrices(reference, conditions),
     };
   });
 
@@ -139,5 +169,6 @@ export function presentCard(card: CatalogCardRow): CatalogCard {
       releaseDate: formatDay(card.set.releaseDate),
     },
     variants,
+    conditions,
   };
 }

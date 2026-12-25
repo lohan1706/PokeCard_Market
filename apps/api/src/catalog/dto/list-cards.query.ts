@@ -42,6 +42,12 @@ export class ListCardsQueryDto {
   variant?: string;
 
   @IsOptional()
+  @Transform(({ value }) => emptyToUndefined(value))
+  @IsString()
+  @MaxLength(8)
+  condition?: string;
+
+  @IsOptional()
   @IsIn(CATALOG_SORTS)
   sort?: string;
 

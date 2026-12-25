@@ -2,6 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { demoRoles, demoUsers, demoVariants } from './demo-catalog';
 import { hashPassword } from './password';
+import { CARDMARKET_CONDITIONS } from '../src/catalog/condition-price';
 import { seedRealCatalog, type RealCatalogCounts } from './real-catalog-seed';
 
 export type SeedCounts = RealCatalogCounts & {
@@ -53,6 +54,21 @@ export async function seedDemo(prisma: PrismaClient): Promise<SeedCounts> {
         name: variant.name,
         sortOrder: variant.sortOrder,
         fallbackCoefficient: variant.fallbackCoefficient,
+      },
+    });
+  }
+
+  for (const condition of CARDMARKET_CONDITIONS) {
+    await prisma.condition.upsert({
+      where: { code: condition.code },
+      create: {
+        code: condition.code,
+        label: condition.label,
+        coefficient: condition.coefficient,
+      },
+      update: {
+        label: condition.label,
+        coefficient: condition.coefficient,
       },
     });
   }

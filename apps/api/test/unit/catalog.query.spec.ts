@@ -1,3 +1,4 @@
+import { applyConditionPrice } from '../../src/catalog/condition-price';
 import { presentCard } from '../../src/catalog/catalog.presenter';
 import { escapeLike, likePattern, normalizeCatalogQuery } from '../../src/catalog/catalog.query';
 
@@ -16,6 +17,7 @@ describe('catalog query', () => {
       rarity: undefined,
       language: undefined,
       variant: undefined,
+      condition: undefined,
       sort: 'name',
       direction: 'asc',
       page: 1,
@@ -163,5 +165,10 @@ describe('presentCard', () => {
       ],
     });
     expect(eurOnly.market).toEqual({ amount: '4.20', currency: 'EUR' });
+  });
+
+  it('estimates a lower price for a worn card', () => {
+    expect(applyConditionPrice('349.06', '1.0000')).toBe('349.06');
+    expect(applyConditionPrice('349.06', '0.2000')).toBe('69.81');
   });
 });

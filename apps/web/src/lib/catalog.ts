@@ -14,6 +14,7 @@ export type CatalogVariant = {
   capturedOn: string | null;
   source: string | null;
   priceBasis: string | null;
+  conditions: Array<{ code: string; label: string; amount: string }>;
 };
 
 export type CatalogCard = {
@@ -34,6 +35,7 @@ export type CatalogCard = {
     releaseDate: string | null;
   };
   variants: CatalogVariant[];
+  conditions: Array<{ code: string; label: string; coefficient: string }>;
 };
 
 export type CatalogPage = {
@@ -49,6 +51,7 @@ export type CatalogFilters = {
   rarities: string[];
   languages: string[];
   variants: Array<{ code: string; name: string }>;
+  conditions: Array<{ code: string; label: string; coefficient: string }>;
 };
 
 export type CatalogQuery = {
@@ -57,6 +60,7 @@ export type CatalogQuery = {
   rarity: string;
   language: string;
   variant: string;
+  condition: string;
   sort: string;
   direction: string;
   page: number;
@@ -70,6 +74,7 @@ export const EMPTY_CATALOG_QUERY: CatalogQuery = {
   rarity: '',
   language: '',
   variant: '',
+  condition: '',
   sort: 'name',
   direction: 'asc',
   page: 1,
@@ -94,6 +99,7 @@ export function catalogQueryFromParams(
     rarity: one(params.rarity).trim(),
     language: one(params.language).trim(),
     variant: one(params.variant).trim(),
+    condition: one(params.condition).trim().toUpperCase(),
     sort: SORTS.has(sort) ? sort : 'name',
     direction: DIRECTIONS.has(direction) ? direction : 'asc',
     page: Number.isInteger(page) && page > 0 ? page : 1,
@@ -116,6 +122,9 @@ export function catalogHref(query: CatalogQuery): string {
   }
   if (query.variant) {
     params.set('variant', query.variant);
+  }
+  if (query.condition) {
+    params.set('condition', query.condition);
   }
   if (query.sort !== 'name') {
     params.set('sort', query.sort);
@@ -146,6 +155,9 @@ export function catalogApiPath(query: CatalogQuery): string {
   }
   if (query.variant) {
     params.set('variant', query.variant);
+  }
+  if (query.condition) {
+    params.set('condition', query.condition);
   }
   params.set('sort', query.sort);
   params.set('direction', query.direction);
@@ -191,7 +203,8 @@ export function isCatalogFilters(value: unknown): value is CatalogFilters {
     Array.isArray(record.sets) &&
     Array.isArray(record.rarities) &&
     Array.isArray(record.languages) &&
-    Array.isArray(record.variants)
+    Array.isArray(record.variants) &&
+    Array.isArray(record.conditions)
   );
 }
 

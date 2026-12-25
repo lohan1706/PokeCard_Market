@@ -134,6 +134,15 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             label: variant.name,
           }))}
         />
+        <Select
+          label="État"
+          value={query.condition}
+          onChange={(condition) => changeFilter({ condition })}
+          options={(filters?.conditions ?? []).map((condition) => ({
+            value: condition.code,
+            label: `${condition.code} · ${condition.label}`,
+          }))}
+        />
         <div>
           <label htmlFor="catalog-sort" className="text-sm font-medium text-slate-700">
             Tri
