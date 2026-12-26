@@ -16,6 +16,7 @@ import {
 import type { AuthenticatedUser, RequestContext } from './auth.types';
 import type { RegisterDto } from './dto/register.dto';
 import { hashPassword, needsRehash, verifyPassword } from './password';
+import { sendPasswordResetEmail, smtpConfigured } from './send-reset-email';
 import { createSessionToken, hashSessionToken } from './session-token';
 
 type UserWithRole = {
@@ -130,14 +131,18 @@ export class AuthService {
     return { token, user: publicUser };
   }
 
-  async requestPasswordReset(email: string): Promise<{ message: string; resetPath?: string }> {
-    const message =
-      'Si un compte existe pour cette adresse, un lien de réinitialisation a été créé.';
+  async requestPasswordReset(
+    email: string,
+  ): Promise<{ message: string; resetPath?: string; delivery: 'email' | 'link' | 'none' }> {
+    const emailed = smtpConfigured();
+    const message = emailed
+      ? 'Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé.'
+      : 'Si un compte existe pour cette adresse, un lien de réinitialisation a été créé.';
     const user = await this.prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },
     });
     if (!user || user.disabledAt) {
-      return { message };
+      return { message, delivery: emailed ? 'email' : 'none' };
     }
 
     const token = createSessionToken();
@@ -149,8 +154,15 @@ export class AuthService {
       },
     });
 
+    const resetPath = `/reset-password?token=${token}`;
+    if (emailed) {
+      const origin = process.env.WEB_ORIGIN ?? 'http://localhost:3000';
+      await sendPasswordResetEmail(user.email, `${origin}${resetPath}`);
+      return { message, delivery: 'email' };
+    }
+
     const showLink = process.env.PASSWORD_RESET_SHOW_LINK === 'true';
-    return showLink ? { message, resetPath: `/reset-password?token=${token}` } : { message };
+    return showLink ? { message, resetPath, delivery: 'link' } : { message, delivery: 'none' };
   }
 
   async resetPassword(token: string, password: string): Promise<void> {

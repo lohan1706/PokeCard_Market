@@ -9,10 +9,9 @@ type AlertRow = {
   direction: 'ABOVE' | 'BELOW';
   threshold: string;
   isActive: boolean;
-  cardId: string;
-  cardName: string;
-  setName: string;
-  variant: string;
+  href: string;
+  name: string;
+  detail: string;
   market: string | null;
 };
 
@@ -114,7 +113,9 @@ export function AlertsBrowser() {
       <section>
         <h2 className="text-2xl font-semibold tracking-tight">Alertes</h2>
         {page.alerts.length === 0 ? (
-          <p className="mt-3 text-slate-600">Aucune alerte. Ouvrez une carte pour en créer une.</p>
+          <p className="mt-3 text-slate-600">
+            Aucune alerte. Ouvrez une carte ou un produit scellé pour en créer une.
+          </p>
         ) : (
           <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
             {page.alerts.map((alert) => (
@@ -123,14 +124,11 @@ export function AlertsBrowser() {
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <Link
-                    href={`/cards/${alert.cardId}`}
-                    className="font-medium text-sky-800 hover:underline"
-                  >
-                    {alert.cardName}
+                  <Link href={alert.href} className="font-medium text-sky-800 hover:underline">
+                    {alert.name}
                   </Link>
                   <p className="text-sm text-slate-600">
-                    {alert.setName} · {alert.variant} ·{' '}
+                    {alert.detail} ·{' '}
                     {alert.direction === 'BELOW' ? 'passe sous' : 'passe au-dessus de'}{' '}
                     {alert.threshold} €{alert.market ? ` · prix actuel ${alert.market} €` : ''}
                     {alert.isActive ? '' : ' · suspendue'}

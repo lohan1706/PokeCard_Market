@@ -42,6 +42,7 @@ test.describe('catalog', () => {
     await page.getByLabel('Langue').selectOption('');
     await expect(page).not.toHaveURL(/language=fr/);
     await page.getByLabel('Tri').selectOption('name');
+    await expect(page).toHaveURL(/sort=name/);
     await page.getByRole('combobox', { name: 'Extension' }).fill('151');
     await expect(page.getByRole('option', { name: '151' })).toHaveCount(1);
     await page.getByRole('option', { name: '151' }).click();

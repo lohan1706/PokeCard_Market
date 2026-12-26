@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { LANGUAGE_LABELS } from '@/lib/languages';
+import { AlertCreate } from './alert-create';
 import { CollectionAddSealed } from './collection-add';
 import { PriceChart } from './price-chart';
 import { SealedFace } from './sealed-face';
@@ -153,6 +154,7 @@ export function SealedDetail({ id }: { id: string }) {
             {item.market ? `${item.market} €` : 'Prix indisponible'}
           </p>
           <CollectionAddSealed sealedProductId={item.id} />
+          <AlertCreate sealedProductId={item.id} />
           {sameWesternPrice && ['fr', 'en', 'it'].includes(item.language) ? (
             <p className="mt-2 text-sm text-slate-600">
               Le guide Cardmarket donne un seul prix pour les versions française, anglaise et

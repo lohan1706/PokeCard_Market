@@ -26,9 +26,13 @@ export function ForgotPasswordForm() {
       setError(await readApiError(response));
       return;
     }
-    const body = (await response.json()) as { message: string; resetPath?: string };
+    const body = (await response.json()) as {
+      message: string;
+      resetPath?: string;
+      delivery?: 'email' | 'link' | 'none';
+    };
     setMessage(body.message);
-    setResetPath(body.resetPath ?? null);
+    setResetPath(body.delivery === 'email' ? null : (body.resetPath ?? null));
   }
 
   return (

@@ -244,6 +244,7 @@ model SealedProduct {
   prices          SealedPrice[]
   priceHistory    SealedPriceHistory[]
   collectionItems CollectionItem[]
+  priceAlerts     PriceAlert[]
 
   @@index([setId])
   @@index([category])
@@ -350,7 +351,8 @@ model WatchlistItem {
 model PriceAlert {
   id              String         @id @default(uuid()) @db.Uuid
   userId          String         @db.Uuid
-  cardVariantId   String         @db.Uuid
+  cardVariantId   String?        @db.Uuid
+  sealedProductId String?        @db.Uuid
   direction       AlertDirection
   threshold       Decimal        @db.Decimal(12, 2)
   currency        String         @db.Char(3)
@@ -360,13 +362,14 @@ model PriceAlert {
   updatedAt       DateTime       @updatedAt @db.Timestamptz(6)
 
   user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cardVariant  CardVariant    @relation(fields: [cardVariantId], references: [id], onDelete: Restrict)
-  events       AlertEvent[]
+  cardVariant   CardVariant?   @relation(fields: [cardVariantId], references: [id], onDelete: Restrict)
+  sealedProduct SealedProduct? @relation(fields: [sealedProductId], references: [id], onDelete: Restrict)
+  events        AlertEvent[]
   notifications Notification[]
 
-  @@unique([userId, cardVariantId, direction, currency, threshold])
   @@index([userId])
   @@index([isActive, cardVariantId])
+  @@index([isActive, sealedProductId])
 }
 
 model AlertEvent {

@@ -16,12 +16,21 @@ export async function evaluatePriceAlerts(prisma: PrismaClient): Promise<number>
           },
         },
       },
+      sealedProduct: {
+        include: {
+          prices: {
+            where: { currency: 'EUR' },
+            orderBy: { capturedOn: 'desc' },
+            take: 1,
+          },
+        },
+      },
     },
   });
 
   let triggered = 0;
   for (const alert of alerts) {
-    const price = alert.cardVariant.prices[0];
+    const price = alert.cardVariant?.prices[0] ?? alert.sealedProduct?.prices[0];
     const market = price ? Number(price.market.toFixed(2)) : null;
     const reached =
       market !== null && alertReached(alert.direction, market, Number(alert.threshold.toFixed(2)));
@@ -39,6 +48,8 @@ export async function evaluatePriceAlerts(prisma: PrismaClient): Promise<number>
       continue;
     }
 
+    const name = alert.cardVariant?.card.name ?? alert.sealedProduct?.name ?? 'Produit';
+    const detail = alert.cardVariant?.variant.name ?? alert.sealedProduct?.category ?? '';
     const directionLabel = alert.direction === 'BELOW' ? 'sous' : 'au-dessus de';
     const event = await prisma.alertEvent.create({
       data: {
@@ -53,8 +64,8 @@ export async function evaluatePriceAlerts(prisma: PrismaClient): Promise<number>
         priceAlertId: alert.id,
         alertEventId: event.id,
         type: 'PRICE_ALERT',
-        title: `${alert.cardVariant.card.name} ${directionLabel} ${alert.threshold.toFixed(2)} €`,
-        body: `${alert.cardVariant.card.name} · ${alert.cardVariant.variant.name} est à ${market.toFixed(2)} €.`,
+        title: `${name} ${directionLabel} ${alert.threshold.toFixed(2)} €`.slice(0, 160),
+        body: `${name} · ${detail} est à ${market.toFixed(2)} €.`.slice(0, 500),
       },
     });
     await prisma.priceAlert.update({
