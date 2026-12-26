@@ -16,7 +16,7 @@ Le frontend appelle l’API en same-origin. `API_INTERNAL_URL` désigne NestJS d
 
 Le démarrage valide `DATABASE_URL`, `API_PORT` et `WEB_ORIGIN`. Prisma est branché avec l’adaptateur PostgreSQL. `GET /api/v1/health` exécute `SELECT 1` et répond `503` si la base est injoignable.
 
-`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `sealed` expose les produits scellés et leur prix de référence. `collection` recense les cartes et les produits scellés d’un compte, avec la valeur courante et la variation depuis le relevé de prix précédent. `alerts` enregistre un seuil par carte et crée une notification quand le prix de référence le franchit. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Les modules encore absents : `users`, `watchlist`.
+`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `sealed` expose les produits scellés et leur prix de référence. `collection` recense les cartes et les produits scellés d’un compte, avec la valeur courante et la variation depuis le relevé de prix précédent. `alerts` enregistre un seuil par carte et crée une notification quand le prix de référence le franchit. `trends` compare les deux derniers relevés et renvoie les plus fortes hausses et baisses. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Le module encore absent : `watchlist`, laissé de côté.
 
 ## Données
 
@@ -39,7 +39,7 @@ Les montants sont des `numeric`. Les instants sont des `timestamptz`. Le jour de
 
 ## Conteneurs
 
-`docker-compose.yml` démarre PostgreSQL, l’API, le worker et le web. L’entrypoint API lance `prisma migrate deploy` puis le processus. Les secrets restent dans l’environnement.
+`docker-compose.yml` démarre PostgreSQL, l’API, le worker et le web. L’entrypoint API lance `prisma migrate deploy` puis le processus. Les secrets restent dans l’environnement. La procédure est dans `DEPLOY.md`. GitHub Actions exécute lint, typecheck, tests et Playwright.
 
 ## Tests
 
@@ -47,11 +47,11 @@ Les montants sont des `numeric`. Les instants sont des `timestamptz`. Le jour de
 | ----------------------- | -------------------------------------------------------------------------------------------- |
 | `pnpm test`             | Jest sur l’environnement, les mots de passe, les gardes et la santé ; Vitest sur le frontend |
 | `pnpm test:integration` | Supertest contre NestJS et PostgreSQL, y compris l’authentification                          |
-| `pnpm test:e2e`         | Playwright : accueil, inscription, connexion, tableau de bord, déconnexion                   |
+| `pnpm test:e2e`         | Playwright : accueil, compte, catalogue, collection, alertes, tendances                      |
 
 ## Authentification
 
-L’inscription crée un compte `USER` et une collection vide. La connexion vérifie Argon2id, ou le scrypt historique du seed, puis pose le cookie `pcm_session`. La déconnexion révoque la session. `GET /auth/me` renvoie l’utilisateur courant, sans secret. Un garde global refuse les routes non marquées publiques. Le garde de rôles limite l’administration.
+L’inscription crée un compte `USER` et une collection vide. La connexion vérifie Argon2id, ou le scrypt historique du seed, puis pose le cookie `pcm_session`. La déconnexion révoque la session. Un mot de passe oublié crée un jeton haché, valable une heure et utilisable une seule fois. La réinitialisation révoque les sessions ouvertes. `GET /auth/me` renvoie l’utilisateur courant, sans secret. Un garde global refuse les routes non marquées publiques. Le garde de rôles limite l’administration.
 
 Le frontend parle à l’API en same-origin. `proxy.ts` redirige vers `/login` lorsqu’il manque le cookie. Les pages relisent ensuite la session auprès de NestJS.
 

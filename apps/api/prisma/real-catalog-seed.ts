@@ -90,6 +90,8 @@ async function removeCatalogCards(prisma: PrismaClient, prefix: string): Promise
     await prisma.collectionItem.deleteMany({
       where: { cardVariant: { card: { externalId: { startsWith: prefix } } } },
     });
+    await prisma.priceAlert.deleteMany({ where: { cardVariantId: { in: variantIds } } });
+    await prisma.watchlistItem.deleteMany({ where: { cardVariantId: { in: variantIds } } });
     await prisma.priceHistory.deleteMany({ where: { cardVariantId: { in: variantIds } } });
     await prisma.price.deleteMany({ where: { cardVariantId: { in: variantIds } } });
     await prisma.cardVariant.deleteMany({ where: { id: { in: variantIds } } });
