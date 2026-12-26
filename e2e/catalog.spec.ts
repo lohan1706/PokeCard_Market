@@ -30,9 +30,12 @@ test.describe('catalog', () => {
     await expect(page.getByRole('heading', { name: 'Évoli' })).toHaveCount(0);
     await page.getByRole('textbox', { name: 'Nom' }).fill('Dracaufeu');
     await page.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/name=Dracaufeu/);
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();
     await page.getByRole('textbox', { name: 'Nom' }).fill('');
+    await expect(page.getByRole('textbox', { name: 'Nom' })).toHaveValue('');
     await page.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).not.toHaveURL(/name=Dracaufeu/);
     await expect(page.getByRole('heading', { name: 'Mew' }).first()).toBeVisible();
     await page.getByLabel('Prix').selectOption('asc');
     await expect(page).not.toHaveURL(/direction=desc/);

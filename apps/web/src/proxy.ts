@@ -31,6 +31,8 @@ export const config = {
     '/admin/:path*',
     '/collection',
     '/collection/:path*',
+    '/alerts',
+    '/alerts/:path*',
     '/login',
     '/register',
   ],

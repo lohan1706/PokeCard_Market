@@ -4,6 +4,7 @@ const LINKS = [
   { href: '/cards', label: 'Cartes' },
   { href: '/sealed', label: 'Produits scellés' },
   { href: '/collection', label: 'Collection' },
+  { href: '/alerts', label: 'Alertes' },
 ];
 
 export function SiteHeader() {
