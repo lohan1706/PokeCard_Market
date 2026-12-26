@@ -221,12 +221,12 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         </div>
         <div>
           <label htmlFor="catalog-direction" className="text-sm font-medium text-slate-700">
-            Sens
+            Prix
           </label>
           <select
             id="catalog-direction"
-            value={query.direction}
-            onChange={(event) => changeFilter({ direction: event.target.value })}
+            value={query.sort === 'price' ? query.direction : 'asc'}
+            onChange={(event) => changeFilter({ sort: 'price', direction: event.target.value })}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
           >
             <option value="asc">Croissant</option>

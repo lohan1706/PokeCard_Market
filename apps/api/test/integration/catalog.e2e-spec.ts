@@ -198,12 +198,11 @@ describe('catalog', () => {
     const frenchDescending = await request(app.getHttpServer()).get('/api/v1/cards').query({
       set: '30th',
       language: 'fr',
-      sort: 'name',
+      sort: 'price',
       direction: 'desc',
       pageSize: 1,
     });
-    expect(frenchDescending.body.items[0].name.startsWith('Z')).toBe(true);
-    expect(frenchDescending.body.items[0].name).not.toBe('Évoli');
+    expect(frenchDescending.body.items[0].name).toBe('Mew');
   });
 
   it('can use the trigram and rarity indexes when a sequential scan is disabled', async () => {

@@ -24,6 +24,7 @@ export class SealedController {
     @Query('set') set?: string,
     @Query('category') category?: string,
     @Query('language') language?: string,
+    @Query('direction') direction?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ) {
@@ -34,6 +35,7 @@ export class SealedController {
       set: set?.trim() || undefined,
       category: category?.trim() || undefined,
       language: language?.trim() || undefined,
+      direction: direction === 'desc' ? 'desc' : 'asc',
       page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
       pageSize: Number.isInteger(parsedSize) && parsedSize > 0 ? Math.min(parsedSize, 48) : 24,
     });

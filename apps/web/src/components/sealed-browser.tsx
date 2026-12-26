@@ -112,8 +112,9 @@ export function SealedBrowser() {
   const [category, setCategory] = useState('');
   const [set, setSet] = useState('');
   const [language, setLanguage] = useState('');
+  const [direction, setDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
-  const requestKey = `${name}|${category}|${set}|${language}|${page}`;
+  const requestKey = `${name}|${category}|${set}|${language}|${direction}|${page}`;
   const [snapshot, setSnapshot] = useState<{
     key: string;
     status: 'loading' | 'error' | 'ready';
@@ -137,6 +138,7 @@ export function SealedBrowser() {
     if (category) params.set('category', category);
     if (set) params.set('set', set);
     if (language) params.set('language', language);
+    params.set('direction', direction);
     params.set('page', String(page));
     Promise.all([
       fetch(buildApiUrl(`/sealed?${params.toString()}`), {
@@ -163,7 +165,7 @@ export function SealedBrowser() {
         setSnapshot({ key: requestKey, status: 'error', data: null, filters: null });
       });
     return () => controller.abort();
-  }, [name, category, set, language, page, requestKey]);
+  }, [name, category, set, language, direction, page, requestKey]);
 
   const status = snapshot.status;
   const data = snapshot.data;
@@ -267,6 +269,21 @@ export function SealedBrowser() {
                 {LANGUAGE_LABELS[item] ?? item}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="text-sm text-slate-700" htmlFor="sealed-direction">
+          Prix
+          <select
+            id="sealed-direction"
+            value={direction}
+            onChange={(event) => {
+              setDirection(event.target.value === 'desc' ? 'desc' : 'asc');
+              setPage(1);
+            }}
+            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+          >
+            <option value="asc">Croissant</option>
+            <option value="desc">Décroissant</option>
           </select>
         </label>
         <button type="submit" className="self-end rounded-md bg-sky-700 px-4 py-2 text-white">

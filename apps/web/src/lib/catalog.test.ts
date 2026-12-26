@@ -23,12 +23,12 @@ describe('catalog view', () => {
         page: 2,
       }),
     ).toBe(
-      '/cards?name=Voltige&set=LUM1&language=fr&variant=REVERSE&sort=price&direction=desc&page=2',
+      '/cards?name=Voltige&set=LUM1&language=fr&variant=REVERSE&direction=desc&page=2',
     );
 
     expect(catalogQueryFromParams({ name: '  Lum  ', page: '3', sort: 'drop' })).toMatchObject({
       name: 'Lum',
-      sort: 'name',
+      sort: 'price',
       page: 3,
     });
   });

@@ -18,7 +18,7 @@ describe('catalog query', () => {
       language: undefined,
       variant: undefined,
       condition: undefined,
-      sort: 'name',
+      sort: 'price',
       direction: 'asc',
       page: 1,
       pageSize: 48,
