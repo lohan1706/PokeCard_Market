@@ -3,6 +3,7 @@ export type DealRow = {
   name: string;
   detail: string;
   href: string;
+  sourceUrl: string | null;
   previous: string;
   current: string;
   changePercent: string;

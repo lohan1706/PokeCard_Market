@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { cardmarketProductUrl } from '../catalog/cardmarket-url';
 import { PrismaService } from '../prisma/prisma.service';
 
 export function reliableMove(row: {
@@ -33,6 +34,7 @@ export type TrendRow = {
   name: string;
   detail: string;
   href: string;
+  sourceUrl: string | null;
   previous: string;
   current: string;
   changePercent: string;
@@ -74,11 +76,13 @@ export class TrendsService {
         currentBasis: string | null;
         previousLow: string | null;
         currentLow: string | null;
+        cardmarketProductId: number | null;
       }>
     >`
       SELECT c.id,
              c.name,
              s.name AS "setName",
+             cv."cardmarketProductId" AS "cardmarketProductId",
              previous.market::text AS previous,
              latest.market::text AS current,
              ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent",
@@ -117,6 +121,7 @@ export class TrendsService {
       name: row.name,
       detail: row.setName,
       href: `/cards/${row.id}`,
+      sourceUrl: cardmarketProductUrl(row.cardmarketProductId),
       previous: Number(row.previous).toFixed(2),
       current: Number(row.current).toFixed(2),
       changePercent: Number(row.changePercent).toFixed(2),
@@ -146,11 +151,13 @@ export class TrendsService {
         currentBasis: string | null;
         previousLow: string | null;
         currentLow: string | null;
+        cardmarketProductId: number;
       }>
     >`
       SELECT p.id,
              p.name,
              p.category,
+             p."cardmarketProductId" AS "cardmarketProductId",
              previous.market::text AS previous,
              latest.market::text AS current,
              ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent",
@@ -186,6 +193,7 @@ export class TrendsService {
       name: row.name,
       detail: row.category,
       href: `/sealed/${row.id}`,
+      sourceUrl: cardmarketProductUrl(row.cardmarketProductId),
       previous: Number(row.previous).toFixed(2),
       current: Number(row.current).toFixed(2),
       changePercent: Number(row.changePercent).toFixed(2),

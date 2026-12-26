@@ -176,6 +176,19 @@ export function CardDetail({ id }: { id: string }) {
                           <span className="mt-1 block text-xs font-normal text-slate-500">
                             Référence tous états · {variant.capturedOn}
                             {variant.source ? ` · ${variant.source}` : ''}
+                            {variant.sourceUrl ? (
+                              <>
+                                {' · '}
+                                <a
+                                  href={variant.sourceUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-medium text-sky-800 hover:underline"
+                                >
+                                  Voir sur Cardmarket
+                                </a>
+                              </>
+                            ) : null}
                           </span>
                         ) : null}
                       </span>

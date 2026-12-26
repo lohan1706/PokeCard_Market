@@ -219,6 +219,7 @@ export class CollectionService {
       coefficient: { toFixed(digits: number): string };
     } | null;
     cardVariant: {
+      cardmarketProductId: number | null;
       variant: { code: string; name: string };
       card: {
         id: string;
@@ -233,6 +234,7 @@ export class CollectionService {
       id: string;
       name: string;
       category: string;
+      cardmarketProductId: number;
       set: { name: string } | null;
       prices: Array<{ market: { toFixed(digits: number): string }; capturedOn: Date }>;
       priceHistory: HistoryRow[];
@@ -252,6 +254,9 @@ export class CollectionService {
         name: item.cardVariant.card.name,
         detail: `${item.cardVariant.card.set.name} · ${item.cardVariant.variant.name} · ${item.condition?.code ?? ''}`,
         href: `/cards/${item.cardVariant.card.id}`,
+        sourceUrl: item.cardVariant.cardmarketProductId
+          ? `https://www.cardmarket.com/fr/Pokemon/Products?idProduct=${item.cardVariant.cardmarketProductId}`
+          : null,
         imageUrl: item.cardVariant.card.imageUrl,
         quantity: item.quantity,
         unitPrice,
@@ -278,6 +283,9 @@ export class CollectionService {
         ? `${product.category} · ${product.set.name}`
         : (product?.category ?? ''),
       href: product ? `/sealed/${product.id}` : '/sealed',
+      sourceUrl: product
+        ? `https://www.cardmarket.com/fr/Pokemon/Products?idProduct=${product.cardmarketProductId}`
+        : null,
       imageUrl: product ? `/api/v1/sealed/${product.id}/image` : null,
       quantity: item.quantity,
       unitPrice,

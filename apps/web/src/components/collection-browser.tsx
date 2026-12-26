@@ -31,6 +31,7 @@ type CollectionItem = {
   name: string;
   detail: string;
   href: string;
+  sourceUrl: string | null;
   imageUrl: string | null;
   quantity: number;
   unitPrice: string | null;
@@ -151,6 +152,16 @@ export function CollectionBrowser() {
                     {item.name}
                   </Link>
                   <p className="text-sm text-slate-500">{item.detail}</p>
+                  {item.sourceUrl ? (
+                    <a
+                      href={item.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium text-sky-800 hover:underline"
+                    >
+                      Voir sur Cardmarket
+                    </a>
+                  ) : null}
                 </div>
               </div>
               <div className="flex items-center gap-3">

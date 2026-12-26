@@ -187,6 +187,25 @@ export async function repairStoredPrices(prisma: PrismaClient): Promise<{
         });
       }
     }
+
+    const currentPrice = await prisma.sealedPrice.findFirst({
+      where: { sealedProductId: product.id, currency: 'EUR' },
+    });
+    if (currentPrice) {
+      await prisma.sealedPriceHistory.updateMany({
+        where: {
+          sealedProductId: product.id,
+          currency: 'EUR',
+          capturedOn: currentPrice.capturedOn,
+        },
+        data: {
+          market: currentPrice.market,
+          low: currentPrice.low,
+          mid: currentPrice.mid,
+          priceBasis: currentPrice.priceBasis,
+        },
+      });
+    }
   }
 
   return { cards, sealed: sealedUpdated, removedSealed };

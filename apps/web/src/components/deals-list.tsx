@@ -39,8 +39,18 @@ function DealItem({ item }: { item: DealRow }) {
       </Link>
       <p className="text-sm text-slate-600">
         {item.kind === 'card' ? 'Carte' : 'Produit scellé'} · {item.detail} · {item.previous} € →{' '}
-        {item.current} € · {item.changePercent} %
+        {item.current} € · {item.changePercent} % · tous états
       </p>
+      {item.sourceUrl ? (
+        <a
+          href={item.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-sm font-medium text-sky-800 hover:underline"
+        >
+          Voir sur Cardmarket
+        </a>
+      ) : null}
     </li>
   );
 }

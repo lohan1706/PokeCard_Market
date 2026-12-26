@@ -1,3 +1,4 @@
+import { cardmarketProductUrl } from './cardmarket-url';
 import { applyConditionPrice, type ConditionQuote } from './condition-price';
 
 export type Money = {
@@ -21,6 +22,7 @@ export type CatalogVariant = {
   currency: string | null;
   capturedOn: string | null;
   source: string | null;
+  sourceUrl: string | null;
   priceBasis: string | null;
   conditions: ConditionPrice[];
 };
@@ -77,6 +79,7 @@ export type CatalogCardRow = {
     releaseDate: Date | null;
   };
   variants: Array<{
+    cardmarketProductId: number | null;
     variant: { code: string; name: string };
     prices: CatalogPriceRow[];
   }>;
@@ -138,6 +141,7 @@ export function presentCard(
       currency: price?.currency.trim() ?? null,
       capturedOn: formatDay(price?.capturedOn ?? null),
       source: price?.provider.name ?? null,
+      sourceUrl: cardmarketProductUrl(printing.cardmarketProductId),
       priceBasis: price?.priceBasis ?? null,
       conditions: conditionPrices(reference, conditions),
     };

@@ -1,4 +1,4 @@
-import { DealsList } from '@/components/deals-list';
+import { DealsBrowser } from '@/components/deals-browser';
 import { loadDeals } from '@/lib/deals';
 
 export const dynamic = 'force-dynamic';
@@ -20,14 +20,11 @@ export default async function DealsRoute() {
       ) : (
         <div className="mt-8">
           <DealsPeriod deals={deals} />
-          <section className="mt-8">
-            <h2 className="text-2xl font-semibold tracking-tight">Cartes</h2>
-            <DealsList deals={deals} items={deals.cards.falls} />
-          </section>
-          <section className="mt-8">
-            <h2 className="text-2xl font-semibold tracking-tight">Produits scellés</h2>
-            <DealsList deals={deals} items={deals.sealed.falls} />
-          </section>
+          <p className="mt-2 text-sm text-slate-600">
+            Le prix de référence mélange tous les états. Le lien Cardmarket ouvre la fiche du
+            produit, où les annonces sont séparées par état.
+          </p>
+          <DealsBrowser deals={deals} />
         </div>
       )}
     </main>

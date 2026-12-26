@@ -147,6 +147,7 @@ export class SealedService {
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
+      sourceUrl: `https://www.cardmarket.com/fr/Pokemon/Products?idProduct=${current.cardmarketProductId}`,
     };
   }
 
