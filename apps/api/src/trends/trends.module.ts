@@ -5,5 +5,6 @@ import { TrendsService } from './trends.service';
 @Module({
   controllers: [TrendsController],
   providers: [TrendsService],
+  exports: [TrendsService],
 })
 export class TrendsModule {}

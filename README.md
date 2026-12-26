@@ -62,9 +62,9 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 | `GET`   | `/api/v1/dashboard`            |
 | `GET`   | `/api/v1/admin/summary`        |
 
-Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/trends`.
+Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/deals`, `/trends`.
 
-La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
+La page `/deals` et l’accueil listent les cartes et produits scellés dont le prix a le plus baissé entre les deux derniers relevés. La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 
