@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { LANGUAGE_LABELS } from '@/lib/languages';
+import { setSearchKeywords } from '@/lib/set-key';
 import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
 import { SealedFace } from './sealed-face';
 
@@ -81,7 +82,7 @@ function setOptions(
     .map((set) => ({
       value: set.code,
       label: (language && set.labels?.[language]) || set.name,
-      keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+      keywords: setSearchKeywords(set),
     }));
 }
 

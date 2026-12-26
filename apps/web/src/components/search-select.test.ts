@@ -7,7 +7,7 @@ const sets: SearchOption[] = [
   {
     value: '30th',
     label: '30th Celebration',
-    keywords: '30th 30th Celebration 30ᵉ Anniversaire 30th CELEBRATION',
+    keywords: '30th 30th Celebration 30ᵉ Anniversaire 30th CELEBRATION 30 ans 30ans',
   },
   {
     value: 'MF',
@@ -32,6 +32,7 @@ describe('search select matching', () => {
     expect(bestSearchOption(sets, '30 celebrations')?.label).toBe('30th Celebration');
     expect(resolveSearchValue(sets, '30 celebrations', '')).toBe('30th');
     expect(resolveSearchValue(sets, '30e anniversaire', '')).toBe('30th');
+    expect(resolveSearchValue(sets, '30 ans', '')).toBe('30th');
   });
 
   it('clears the filter when the field is emptied', () => {

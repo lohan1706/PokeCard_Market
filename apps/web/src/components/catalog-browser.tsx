@@ -14,6 +14,7 @@ import {
   type CatalogQuery,
 } from '@/lib/catalog';
 import { LANGUAGE_LABELS } from '@/lib/languages';
+import { setSearchKeywords } from '@/lib/set-key';
 import { CardFace } from './card-face';
 import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
 
@@ -31,7 +32,7 @@ function setOptions(filters: CatalogFilters | null, language: string): SearchOpt
     .map((set) => ({
       value: set.code,
       label: (language && set.labels?.[language]) || set.name,
-      keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+      keywords: setSearchKeywords(set),
     }));
 }
 

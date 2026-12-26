@@ -194,6 +194,16 @@ describe('catalog', () => {
       pageSize: 1,
     });
     expect(anniversaryByName.body.total).toBe(anniversaryCards.body.total);
+
+    const frenchDescending = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th',
+      language: 'fr',
+      sort: 'name',
+      direction: 'desc',
+      pageSize: 1,
+    });
+    expect(frenchDescending.body.items[0].name.startsWith('Z')).toBe(true);
+    expect(frenchDescending.body.items[0].name).not.toBe('Évoli');
   });
 
   it('can use the trigram and rarity indexes when a sequential scan is disabled', async () => {

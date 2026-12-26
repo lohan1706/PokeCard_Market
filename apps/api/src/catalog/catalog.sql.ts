@@ -46,16 +46,17 @@ export function catalogFilterSql(query: CatalogQuery, setCodes?: string[]): Pris
 
 export function catalogOrderSql(query: CatalogQuery): Prisma.Sql {
   const direction = Prisma.raw(query.direction === 'desc' ? 'DESC' : 'ASC');
+  const nameAsc = Prisma.raw('c.name COLLATE "fr-FR-x-icu" ASC');
   switch (query.sort) {
     case 'number':
-      return Prisma.sql`c.number ${direction}, c.name ASC`;
+      return Prisma.sql`c.number ${direction}, ${nameAsc}`;
     case 'rarity':
-      return Prisma.sql`c.rarity ${direction} NULLS LAST, c.name ASC`;
+      return Prisma.sql`c.rarity ${direction} NULLS LAST, ${nameAsc}`;
     case 'release':
       return Prisma.sql`s."releaseDate" ${direction} NULLS LAST, c.number ASC`;
     case 'price':
-      return Prisma.sql`${MIN_EUR_PRICE} ${direction} NULLS LAST, c.name ASC`;
+      return Prisma.sql`${MIN_EUR_PRICE} ${direction} NULLS LAST, ${nameAsc}`;
     default:
-      return Prisma.sql`c.name ${direction}, c.number ASC`;
+      return Prisma.sql`c.name COLLATE "fr-FR-x-icu" ${direction}, c.number ASC`;
   }
 }
