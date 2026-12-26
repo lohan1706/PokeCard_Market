@@ -35,13 +35,13 @@ export class CollectionController {
   }
 
   @Patch('items/:id')
-  @ApiOkResponse({ description: 'Quantité mise à jour' })
+  @ApiOkResponse({ description: 'Quantité ou prix vérifié mis à jour' })
   update(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() body: UpdateItemDto,
   ) {
-    return this.collection.updateQuantity(user.id, id, body.quantity);
+    return this.collection.updateItem(user.id, id, body);
   }
 
   @Delete('items/:id')

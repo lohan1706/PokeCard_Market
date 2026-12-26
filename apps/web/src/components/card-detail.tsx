@@ -174,30 +174,50 @@ export function CardDetail({ id }: { id: string }) {
                           : 'Prix indisponible'}
                         {variant.capturedOn ? (
                           <span className="mt-1 block text-xs font-normal text-slate-500">
-                            Référence tous états · {variant.capturedOn}
+                            Prix de référence Cardmarket, toutes langues et tous états ·{' '}
+                            {variant.capturedOn}
                             {variant.source ? ` · ${variant.source}` : ''}
+                            {variant.sourceUrl ? (
+                              <>
+                                {' · '}
+                                <a
+                                  href={variant.sourceUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-medium text-sky-800 hover:underline"
+                                >
+                                  Voir les offres sur Cardmarket
+                                </a>
+                              </>
+                            ) : null}
                           </span>
                         ) : null}
                       </span>
                     </div>
                     {variant.conditions?.length ? (
-                      <ul className="mt-3 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
-                        {variant.conditions.map((condition) => (
-                          <li key={condition.code} className="flex justify-between gap-3">
-                            <span>
-                              {condition.code} · {condition.label}
-                            </span>
-                            <span>
-                              {variant.currency
-                                ? formatMarket({
-                                    amount: condition.amount,
-                                    currency: variant.currency,
-                                  })
-                                : condition.amount}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                      <>
+                        <p className="mt-3 text-sm text-slate-600">
+                          Estimation par état, calculée à partir du prix de référence. Ce n’est pas
+                          un prix Cardmarket.
+                        </p>
+                        <ul className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+                          {variant.conditions.map((condition) => (
+                            <li key={condition.code} className="flex justify-between gap-3">
+                              <span>
+                                {condition.code} · {condition.label}
+                              </span>
+                              <span>
+                                {variant.currency
+                                  ? formatMarket({
+                                      amount: condition.amount,
+                                      currency: variant.currency,
+                                    })
+                                  : condition.amount}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
                     ) : null}
                     <CollectionAddCard
                       cardId={id}

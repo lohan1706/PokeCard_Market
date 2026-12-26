@@ -29,7 +29,7 @@ docker compose up --build
 - OpenAPI : http://localhost:3001/api/docs
 - PostgreSQL : `localhost:5432`
 
-Le conteneur API applique les migrations Prisma au démarrage. Le worker met à jour les prix Cardmarket une fois par jour et le catalogue une fois par semaine. En local :
+Le conteneur API applique les migrations Prisma au démarrage. Au premier démarrage, le worker ajoute un relevé réel d’environ un mois plus tôt, pour que les tendances et les meilleures affaires aient deux dates. Ensuite, il met à jour les prix Cardmarket une fois par jour et le catalogue une fois par semaine. En local :
 
 ```bash
 pnpm --filter @pokecard/api build
@@ -62,9 +62,9 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 | `GET`   | `/api/v1/dashboard`            |
 | `GET`   | `/api/v1/admin/summary`        |
 
-Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/trends`.
+Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/deals`, `/trends`.
 
-La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
+La page `/deals` et l’accueil listent les cartes et produits scellés dont le prix a le plus baissé entre les deux derniers relevés. Au démarrage, le relevé précédent vient d’environ un mois plus tôt. La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 
@@ -72,7 +72,7 @@ La page `/trends` compare les deux derniers relevés Cardmarket et affiche les p
 
 ## Catalogue réel
 
-`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Ce guide ne sépare pas les états. La fiche carte affiche donc une estimation par état Cardmarket, de Mint à Poor. Le guide ne sépare pas non plus les langues : le français, l’anglais et l’italien partagent souvent le même produit Cardmarket, donc le même prix. Le japonais et le chinois ont parfois un autre produit. Les comptes de démonstration restent disponibles.
+`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Ce guide ne sépare pas les états. La fiche carte affiche donc une estimation par état Cardmarket, de Mint à Poor, clairement marquée comme une estimation. Le guide ne sépare pas non plus les langues : le français, l’anglais et l’italien partagent souvent le même produit Cardmarket, donc le même prix. Les liens Cardmarket ouvrent les offres filtrées sur la langue de la carte. Dans la collection, un prix vérifié peut remplacer le prix de référence pour un exemplaire. Le japonais et le chinois ont parfois un autre produit. Les comptes de démonstration restent disponibles.
 
 Pour reconstruire le fichier de catalogue à partir des sources :
 

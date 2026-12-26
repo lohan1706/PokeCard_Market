@@ -3,6 +3,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { groupSets, resolveSetCodes } from '../catalog/set-group';
 import { fetchSealedImage } from './sealed-image';
+import { cardmarketProductUrl } from '../catalog/cardmarket-url';
 import { defaultSealedLanguage, sealedLanguages, sealedMatchKey } from './sealed-language';
 
 export type SealedQuery = {
@@ -147,6 +148,9 @@ export class SealedService {
       market: price ? price.market.toFixed(2) : null,
       currency: price ? 'EUR' : null,
       capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
+      sourceUrl: cardmarketProductUrl(current.cardmarketProductId, {
+        language: selected?.language ?? defaultSealedLanguage(current.name, current.set?.language),
+      }),
     };
   }
 

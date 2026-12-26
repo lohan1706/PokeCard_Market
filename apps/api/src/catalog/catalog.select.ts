@@ -21,6 +21,7 @@ export const catalogCardSelect = {
   variants: {
     orderBy: { variant: { sortOrder: 'asc' } },
     select: {
+      cardmarketProductId: true,
       variant: { select: { code: true, name: true } },
       prices: {
         orderBy: { capturedOn: 'desc' },

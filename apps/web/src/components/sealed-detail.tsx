@@ -27,6 +27,7 @@ type SealedItem = {
   language: string;
   languages: SealedLanguage[];
   set: { name: string } | null;
+  sourceUrl: string | null;
 };
 
 export function SealedDetail({ id }: { id: string }) {
@@ -153,6 +154,21 @@ export function SealedDetail({ id }: { id: string }) {
           <p className="mt-4 text-2xl font-semibold">
             {item.market ? `${item.market} €` : 'Prix indisponible'}
           </p>
+          <p className="mt-1 text-sm text-slate-600">
+            Prix de référence Cardmarket, toutes langues et tous états
+          </p>
+          {item.sourceUrl ? (
+            <p className="mt-2 text-sm">
+              <a
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-sky-800 hover:underline"
+              >
+                Voir les offres sur Cardmarket
+              </a>
+            </p>
+          ) : null}
           <CollectionAddSealed sealedProductId={item.id} />
           <AlertCreate sealedProductId={item.id} />
           {sameWesternPrice && ['fr', 'en', 'it'].includes(item.language) ? (

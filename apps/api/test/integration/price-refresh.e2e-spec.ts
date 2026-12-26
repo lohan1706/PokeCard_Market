@@ -68,8 +68,8 @@ describe('cardmarket price refresh', () => {
     });
     await prisma.priceHistory.deleteMany({
       where: {
-        cardVariantId: variant.id,
         capturedOn: new Date('2026-12-24T00:00:00.000Z'),
+        cardVariant: { cardmarketProductId: variant.cardmarketProductId },
       },
     });
   });

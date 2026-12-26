@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { cardmarketProductUrl } from '../catalog/cardmarket-url';
 import { PrismaService } from '../prisma/prisma.service';
+import { defaultSealedLanguage } from '../sealed/sealed-language';
 import {
   cardUnitPrice,
   changeAmount,
@@ -12,6 +14,7 @@ import {
 } from './collection-value';
 import type { AddCardDto } from './dto/add-card.dto';
 import type { AddSealedDto } from './dto/add-sealed.dto';
+import type { UpdateItemDto } from './dto/update-item.dto';
 
 type HistoryRow = { capturedOn: Date; market: { toFixed(digits: number): string } };
 
@@ -175,11 +178,26 @@ export class CollectionService {
     return this.get(userId);
   }
 
-  async updateQuantity(userId: string, itemId: string, quantity: number) {
+  async updateItem(userId: string, itemId: string, dto: UpdateItemDto) {
     const item = await this.ownedItem(userId, itemId);
+    if (dto.quantity === undefined && dto.verifiedPrice === undefined) {
+      throw new BadRequestException('Aucune modification');
+    }
+    const verified =
+      dto.verifiedPrice === undefined
+        ? {}
+        : dto.verifiedPrice === null
+          ? { verifiedPrice: null, verifiedOn: null }
+          : {
+              verifiedPrice: dto.verifiedPrice.toFixed(2),
+              verifiedOn: new Date(),
+            };
     await this.prisma.collectionItem.update({
       where: { id: item.id },
-      data: { quantity },
+      data: {
+        ...(dto.quantity === undefined ? {} : { quantity: dto.quantity }),
+        ...verified,
+      },
     });
     return this.get(userId);
   }
@@ -213,12 +231,15 @@ export class CollectionService {
   private presentItem(item: {
     id: string;
     quantity: number;
+    verifiedPrice: { toFixed(digits: number): string } | null;
+    verifiedOn: Date | null;
     condition: {
       code: string;
       label: string;
       coefficient: { toFixed(digits: number): string };
     } | null;
     cardVariant: {
+      cardmarketProductId: number | null;
       variant: { code: string; name: string };
       card: {
         id: string;
@@ -233,7 +254,8 @@ export class CollectionService {
       id: string;
       name: string;
       category: string;
-      set: { name: string } | null;
+      cardmarketProductId: number;
+      set: { name: string; language: string } | null;
       prices: Array<{ market: { toFixed(digits: number): string }; capturedOn: Date }>;
       priceHistory: HistoryRow[];
     } | null;
@@ -242,19 +264,29 @@ export class CollectionService {
       const reference = item.cardVariant.prices[0]?.market.toFixed(2) ?? null;
       const capturedOn = item.cardVariant.prices[0]?.capturedOn.toISOString().slice(0, 10) ?? null;
       const coefficient = item.condition?.coefficient.toFixed(4) ?? null;
-      const unitPrice = cardUnitPrice(reference, coefficient);
+      const referenceUnit = cardUnitPrice(reference, coefficient);
+      const verifiedPrice = item.verifiedPrice?.toFixed(2) ?? null;
+      const unitPrice = verifiedPrice ?? referenceUnit;
       const history = this.points(item.cardVariant.priceHistory, coefficient);
       const previous = previousPoint(history, capturedOn);
-      const previousUnit = previous ? previous.amount : null;
+      const previousUnit = verifiedPrice ? null : previous ? previous.amount : null;
       return {
         id: item.id,
         kind: 'card' as const,
         name: item.cardVariant.card.name,
         detail: `${item.cardVariant.card.set.name} · ${item.cardVariant.variant.name} · ${item.condition?.code ?? ''}`,
         href: `/cards/${item.cardVariant.card.id}`,
+        sourceUrl: cardmarketProductUrl(item.cardVariant.cardmarketProductId, {
+          language: item.cardVariant.card.set.language,
+          condition: item.condition?.code,
+        }),
         imageUrl: item.cardVariant.card.imageUrl,
         quantity: item.quantity,
+        referencePrice: reference,
         unitPrice,
+        verifiedPrice,
+        verifiedOn: item.verifiedOn?.toISOString().slice(0, 10) ?? null,
+        priceKind: verifiedPrice ? ('verified' as const) : ('reference' as const),
         previousUnitPrice: previousUnit,
         lineValue: lineTotal(unitPrice, item.quantity),
         previousLineValue: lineTotal(previousUnit, item.quantity),
@@ -265,11 +297,13 @@ export class CollectionService {
     }
 
     const product = item.sealedProduct;
-    const unitPrice = product?.prices[0]?.market.toFixed(2) ?? null;
+    const referenceUnit = product?.prices[0]?.market.toFixed(2) ?? null;
     const capturedOn = product?.prices[0]?.capturedOn.toISOString().slice(0, 10) ?? null;
+    const verifiedPrice = item.verifiedPrice?.toFixed(2) ?? null;
+    const unitPrice = verifiedPrice ?? referenceUnit;
     const history = product ? this.points(product.priceHistory, null) : [];
     const previous = previousPoint(history, capturedOn);
-    const previousUnit = previous ? previous.amount : null;
+    const previousUnit = verifiedPrice ? null : previous ? previous.amount : null;
     return {
       id: item.id,
       kind: 'sealed' as const,
@@ -278,9 +312,16 @@ export class CollectionService {
         ? `${product.category} · ${product.set.name}`
         : (product?.category ?? ''),
       href: product ? `/sealed/${product.id}` : '/sealed',
+      sourceUrl: cardmarketProductUrl(product?.cardmarketProductId, {
+        language: product ? defaultSealedLanguage(product.name, product.set?.language) : null,
+      }),
       imageUrl: product ? `/api/v1/sealed/${product.id}/image` : null,
       quantity: item.quantity,
+      referencePrice: referenceUnit,
       unitPrice,
+      verifiedPrice,
+      verifiedOn: item.verifiedOn?.toISOString().slice(0, 10) ?? null,
+      priceKind: verifiedPrice ? ('verified' as const) : ('reference' as const),
       previousUnitPrice: previousUnit,
       lineValue: lineTotal(unitPrice, item.quantity),
       previousLineValue: lineTotal(previousUnit, item.quantity),

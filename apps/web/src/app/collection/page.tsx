@@ -15,8 +15,9 @@ export default async function CollectionPage() {
       <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Compte</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Collection</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        Cartes et produits scellés que vous possédez. La valeur suit le prix Cardmarket du jour,
-        avec l’état choisi pour chaque carte.
+        Cartes et produits scellés que vous possédez. Sans prix vérifié, la valeur suit le prix de
+        référence Cardmarket, toutes langues et tous états. Un prix vérifié remplace ce repère pour
+        l’exemplaire concerné.
       </p>
       <CollectionBrowser />
     </main>
