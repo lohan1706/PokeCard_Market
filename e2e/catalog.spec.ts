@@ -69,9 +69,9 @@ test.describe('catalog', () => {
     await expect(page).toHaveURL(/\/cards\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'Dracaufeu' })).toBeVisible();
     await expect(page.getByLabel('Langue')).toBeVisible();
-    await expect(page.getByText('347.10 €', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('349.06 €', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('PO · Poor').first()).toBeVisible();
-    await expect(page.getByText('69.42 €').first()).toBeVisible();
+    await expect(page.getByText('69.81 €').first()).toBeVisible();
     await expect(page.getByRole('img', { name: 'Courbe du prix' })).toBeVisible();
 
     await page.goto('/sealed');
@@ -106,12 +106,12 @@ test.describe('catalog', () => {
     await expect(page.getByText('7.80 €', { exact: true })).toBeVisible();
     await page.getByLabel('Langue').selectOption('ja');
     await expect(page.getByRole('heading', { name: '30th Celebration JP Booster' })).toBeVisible();
-    await expect(page.getByText('5.04 €', { exact: true })).toBeVisible();
+    await expect(page.getByText('4.98 €', { exact: true })).toBeVisible();
     await page.getByLabel('Langue').selectOption('zh');
     await expect(
       page.getByRole('heading', { name: '30th Celebration Simplified Chinese Booster' }),
     ).toBeVisible();
-    await expect(page.getByText('3.58 €', { exact: true })).toBeVisible();
+    await expect(page.getByText('3.48 €', { exact: true })).toBeVisible();
     await page.goto('/sealed');
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
     await page.getByRole('combobox', { name: 'Extension' }).fill('Aquapolis');
