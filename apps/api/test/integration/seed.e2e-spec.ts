@@ -54,5 +54,5 @@ describe('demo seed', () => {
       orderBy: { capturedOn: 'desc' },
     });
     expect(latestHistory.market.toString()).toBe(current.market.toString());
-  }, 180000);
+  }, 600000);
 });

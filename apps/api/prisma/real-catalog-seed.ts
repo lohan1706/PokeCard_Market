@@ -87,6 +87,9 @@ async function removeCatalogCards(prisma: PrismaClient, prefix: string): Promise
   });
   const variantIds = variants.map((variant) => variant.id);
   if (variantIds.length > 0) {
+    await prisma.collectionItem.deleteMany({
+      where: { cardVariant: { card: { externalId: { startsWith: prefix } } } },
+    });
     await prisma.priceHistory.deleteMany({ where: { cardVariantId: { in: variantIds } } });
     await prisma.price.deleteMany({ where: { cardVariantId: { in: variantIds } } });
     await prisma.cardVariant.deleteMany({ where: { id: { in: variantIds } } });
@@ -119,6 +122,7 @@ export async function seedRealCatalog(prisma: PrismaClient): Promise<RealCatalog
 
   await removeCatalogCards(prisma, 'demo:');
   await removeCatalogCards(prisma, 'tcgdex:');
+  await prisma.collectionItem.deleteMany({ where: { sealedProductId: { not: null } } });
   await prisma.sealedPriceHistory.deleteMany();
   await prisma.sealedPrice.deleteMany();
   await prisma.sealedProduct.deleteMany();

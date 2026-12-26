@@ -240,9 +240,10 @@ model SealedProduct {
   createdAt            DateTime @default(now()) @db.Timestamptz(6)
   updatedAt            DateTime @updatedAt @db.Timestamptz(6)
 
-  set          Set?                 @relation(fields: [setId], references: [id], onDelete: SetNull)
-  prices       SealedPrice[]
-  priceHistory SealedPriceHistory[]
+  set             Set?                 @relation(fields: [setId], references: [id], onDelete: SetNull)
+  prices          SealedPrice[]
+  priceHistory    SealedPriceHistory[]
+  collectionItems CollectionItem[]
 
   @@index([setId])
   @@index([category])
@@ -312,8 +313,9 @@ model Collection {
 model CollectionItem {
   id               String    @id @default(uuid()) @db.Uuid
   collectionId     String    @db.Uuid
-  cardVariantId    String    @db.Uuid
-  conditionId      String    @db.Uuid
+  cardVariantId    String?   @db.Uuid
+  sealedProductId  String?   @db.Uuid
+  conditionId      String?   @db.Uuid
   quantity         Int
   acquiredPrice    Decimal?  @db.Decimal(12, 2)
   acquiredCurrency String?   @db.Char(3)
@@ -322,13 +324,14 @@ model CollectionItem {
   createdAt        DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
 
-  collection  Collection  @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  cardVariant CardVariant @relation(fields: [cardVariantId], references: [id], onDelete: Restrict)
-  condition   Condition   @relation(fields: [conditionId], references: [id], onDelete: Restrict)
+  collection    Collection     @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  cardVariant   CardVariant?   @relation(fields: [cardVariantId], references: [id], onDelete: Restrict)
+  sealedProduct SealedProduct? @relation(fields: [sealedProductId], references: [id], onDelete: Restrict)
+  condition     Condition?     @relation(fields: [conditionId], references: [id], onDelete: Restrict)
 
-  @@unique([collectionId, cardVariantId, conditionId])
   @@index([collectionId])
   @@index([cardVariantId])
+  @@index([sealedProductId])
 }
 
 model WatchlistItem {
