@@ -58,5 +58,24 @@ describe('alerts', () => {
 
     const listed = await agent.get('/api/v1/alerts');
     expect(listed.body.notifications).toHaveLength(1);
+
+    const sealed = await request(app.getHttpServer())
+      .get('/api/v1/sealed')
+      .query({ name: '30th Celebration Booster' });
+    const product = sealed.body.items[0] as { id: string; name: string; market: string };
+    const sealedAlert = await agent.post('/api/v1/alerts').send({
+      sealedProductId: product.id,
+      direction: 'BELOW',
+      threshold: Number(product.market) + 10,
+    });
+    expect(sealedAlert.status).toBe(201);
+    expect(
+      sealedAlert.body.alerts.some((alert: { name: string }) => alert.name === product.name),
+    ).toBe(true);
+    expect(
+      sealedAlert.body.notifications.some((notification: { title: string }) =>
+        notification.title.includes(product.name),
+      ),
+    ).toBe(true);
   });
 });

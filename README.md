@@ -64,7 +64,7 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 
 Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/trends`.
 
-La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Sans serveur d’e-mail, `PASSWORD_RESET_SHOW_LINK=true` affiche le lien de réinitialisation. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
+La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 

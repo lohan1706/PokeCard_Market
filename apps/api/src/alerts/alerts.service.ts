@@ -25,6 +25,15 @@ export class AlertsService {
               },
             },
           },
+          sealedProduct: {
+            include: {
+              prices: {
+                where: { currency: 'EUR' },
+                orderBy: { capturedOn: 'desc' },
+                take: 1,
+              },
+            },
+          },
         },
       }),
       this.prisma.notification.findMany({
@@ -42,11 +51,17 @@ export class AlertsService {
         currency: alert.currency.trim(),
         isActive: alert.isActive,
         lastTriggeredAt: alert.lastTriggeredAt?.toISOString() ?? null,
-        cardId: alert.cardVariant.card.id,
-        cardName: alert.cardVariant.card.name,
-        setName: alert.cardVariant.card.set.name,
-        variant: alert.cardVariant.variant.name,
-        market: alert.cardVariant.prices[0]?.market.toFixed(2) ?? null,
+        href: alert.cardVariant
+          ? `/cards/${alert.cardVariant.card.id}`
+          : `/sealed/${alert.sealedProduct?.id ?? ''}`,
+        name: alert.cardVariant?.card.name ?? alert.sealedProduct?.name ?? 'Produit',
+        detail: alert.cardVariant
+          ? `${alert.cardVariant.card.set.name} · ${alert.cardVariant.variant.name}`
+          : (alert.sealedProduct?.category ?? ''),
+        market:
+          alert.cardVariant?.prices[0]?.market.toFixed(2) ??
+          alert.sealedProduct?.prices[0]?.market.toFixed(2) ??
+          null,
       })),
       notifications: notifications.map((notification) => ({
         id: notification.id,
@@ -59,18 +74,13 @@ export class AlertsService {
   }
 
   async create(userId: string, input: CreateAlertDto) {
-    const variant = await this.prisma.cardVariant.findFirst({
-      where: { cardId: input.cardId, variant: { code: input.variant } },
-      select: { id: true },
-    });
-    if (!variant) {
-      throw new NotFoundException('Variante introuvable');
-    }
+    const target = await this.resolveTarget(input);
     try {
       await this.prisma.priceAlert.create({
         data: {
           userId,
-          cardVariantId: variant.id,
+          cardVariantId: target.cardVariantId,
+          sealedProductId: target.sealedProductId,
           direction: input.direction,
           threshold: input.threshold.toFixed(2),
           currency: 'EUR',
@@ -81,6 +91,30 @@ export class AlertsService {
       throw new BadRequestException('Cette alerte existe déjà');
     }
     return this.list(userId);
+  }
+
+  private async resolveTarget(input: CreateAlertDto) {
+    if (input.sealedProductId) {
+      const product = await this.prisma.sealedProduct.findUnique({
+        where: { id: input.sealedProductId },
+        select: { id: true },
+      });
+      if (!product) {
+        throw new NotFoundException('Produit scellé introuvable');
+      }
+      return { cardVariantId: null, sealedProductId: product.id };
+    }
+    if (!input.cardId || !input.variant) {
+      throw new BadRequestException('Carte ou produit scellé requis');
+    }
+    const variant = await this.prisma.cardVariant.findFirst({
+      where: { cardId: input.cardId, variant: { code: input.variant } },
+      select: { id: true },
+    });
+    if (!variant) {
+      throw new NotFoundException('Variante introuvable');
+    }
+    return { cardVariantId: variant.id, sealedProductId: null };
   }
 
   async update(userId: string, id: string, isActive: boolean) {

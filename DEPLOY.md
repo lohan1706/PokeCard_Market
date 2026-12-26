@@ -45,4 +45,4 @@ Les données restent dans le volume `postgres_data`. `docker compose down -v` le
 
 ## Mot de passe oublié
 
-Sans serveur d’e-mail, `PASSWORD_RESET_SHOW_LINK=true` affiche le lien de réinitialisation dans l’application. En production publique, laissez cette variable à `false` et branchez un envoi d’e-mail avant d’ouvrir le site.
+Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien part par e-mail. Sans serveur d’e-mail, `PASSWORD_RESET_SHOW_LINK=true` affiche le lien dans l’application. En production publique, renseignez le serveur SMTP et laissez `PASSWORD_RESET_SHOW_LINK=false`.

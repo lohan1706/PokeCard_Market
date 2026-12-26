@@ -25,6 +25,12 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       API_PORT: '3001'
       WEB_ORIGIN: http://localhost:3000
+      PASSWORD_RESET_SHOW_LINK: ${PASSWORD_RESET_SHOW_LINK:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     ports:
       - '3001:3001'
     depends_on:

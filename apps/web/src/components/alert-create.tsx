@@ -4,7 +4,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 
-export function AlertCreate({ cardId, variant }: { cardId: string; variant: string }) {
+export function AlertCreate({
+  cardId,
+  variant,
+  sealedProductId,
+}: {
+  cardId?: string;
+  variant?: string;
+  sealedProductId?: string;
+}) {
   const [direction, setDirection] = useState<'BELOW' | 'ABOVE'>('BELOW');
   const [threshold, setThreshold] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -23,6 +31,7 @@ export function AlertCreate({ cardId, variant }: { cardId: string; variant: stri
           body: JSON.stringify({
             cardId,
             variant,
+            sealedProductId,
             direction,
             threshold: Number(threshold),
           }),

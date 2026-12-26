@@ -125,6 +125,7 @@ export async function seedRealCatalog(prisma: PrismaClient): Promise<RealCatalog
   await removeCatalogCards(prisma, 'demo:');
   await removeCatalogCards(prisma, 'tcgdex:');
   await prisma.collectionItem.deleteMany({ where: { sealedProductId: { not: null } } });
+  await prisma.priceAlert.deleteMany({ where: { sealedProductId: { not: null } } });
   await prisma.sealedPriceHistory.deleteMany();
   await prisma.sealedPrice.deleteMany();
   await prisma.sealedProduct.deleteMany();
