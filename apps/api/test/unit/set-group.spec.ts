@@ -1,4 +1,9 @@
-import { canonicalSetKey, groupSets, resolveSetCodes } from '../../src/catalog/set-group';
+import {
+  canonicalSetKey,
+  groupSets,
+  resolveSetCodes,
+  withClassicCollection,
+} from '../../src/catalog/set-group';
 
 const sets = [
   { code: 'sv03.5', name: '151', language: 'fr' },
@@ -47,6 +52,21 @@ describe('set grouping', () => {
     expect(resolveSetCodes(anniversary, '30th Celebration')).toEqual(
       resolveSetCodes(anniversary, '30th'),
     );
+  });
+
+  it('adds classic collection reprints when the anniversary set is selected', () => {
+    const anniversary = [
+      { code: '30th', name: '30ᵉ Anniversaire', language: 'fr' },
+      { code: 'en-30th', name: '30th Celebration', language: 'en' },
+      { code: '30th-c', name: 'Collection Classique 30ᵉ Anniversaire', language: 'fr' },
+      { code: 'en-30th-c', name: '30th Classic Collection', language: 'en' },
+    ];
+    expect(withClassicCollection(anniversary, resolveSetCodes(anniversary, '30th')).sort()).toEqual(
+      ['30th', '30th-c', 'en-30th', 'en-30th-c'].sort(),
+    );
+    expect(
+      withClassicCollection(anniversary, resolveSetCodes(anniversary, '30th-c')).sort(),
+    ).toEqual(['30th-c', 'en-30th-c'].sort());
   });
 
   it('resolves every language code of 151 from the canonical key', () => {

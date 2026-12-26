@@ -1,4 +1,8 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
+import { buildApiUrl } from '@/lib/api';
 import { formatMarket, type CatalogCard } from '@/lib/catalog';
 
 const RARITY_STYLES: Record<string, string> = {
@@ -12,17 +16,21 @@ const RARITY_STYLES: Record<string, string> = {
 
 export function CardFace({ card, linked = true }: { card: CatalogCard; linked?: boolean }) {
   const gradient = RARITY_STYLES[card.rarity ?? ''] ?? 'from-slate-200 to-sky-400';
-  const image = card.imageUrl?.startsWith('https://') ? card.imageUrl : null;
+  const primary = card.imageUrl?.startsWith('https://') ? card.imageUrl : null;
+  const fallback = buildApiUrl(`/cards/${card.id}/image`);
+  const [failed, setFailed] = useState<string[]>([]);
+  const image = [primary, fallback].find((url) => url && !failed.includes(url)) ?? null;
   const body = (
     <>
       <div className={`relative h-44 bg-gradient-to-br ${gradient}`}>
         {image ? (
-          // Hotlink only: the artwork stays hosted by TCGdex.
+          // TCGdex stays hotlinked. The API fallback covers a missing scan.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={image}
-            alt={`Illustration de ${card.name}, hébergée par TCGdex`}
+            alt={`Illustration de ${card.name}`}
             className="h-full w-full object-contain"
+            onError={() => setFailed((current) => [...current, image])}
           />
         ) : (
           <span className="absolute right-3 bottom-3 text-3xl font-semibold tracking-tight text-white/90">

@@ -93,7 +93,11 @@ function firstBlock(source, field) {
 }
 
 function stringField(source, field) {
-  const match = source.match(new RegExp(`${field}\\s*:\\s*["']([^"']+)["']`));
+  // `id:` also appears inside localized `name` blocks (Indonesian `id:`).
+  // Series files put that block before the real series id.
+  const nameBlock = field === 'id' ? firstBlock(source, 'name') : null;
+  const haystack = nameBlock ? source.replace(nameBlock, '') : source;
+  const match = haystack.match(new RegExp(`${field}\\s*:\\s*["']([^"']+)["']`));
   return match ? match[1] : null;
 }
 
@@ -333,9 +337,9 @@ async function loadRegion(dbDir, region, language, nameKeys) {
       if (!name) continue;
       const sourceSetId =
         language === 'fr' ? set.code : set.code.replace(new RegExp(`^${language}-`), '');
-      const imageLanguage = language === 'it' || language === 'zh' ? 'en' : language;
+      const imageLanguage = language === 'it' ? 'en' : language === 'zh' ? 'zh-tw' : language;
       const imageBase = set.serieId
-        ? `https://assets.tcgdex.net/${imageLanguage}/${set.serieId}/${sourceSetId}/${localId}`
+        ? `https://assets.tcgdex.net/${encodeURIComponent(imageLanguage)}/${encodeURIComponent(set.serieId)}/${encodeURIComponent(sourceSetId)}/${encodeURIComponent(localId)}`
         : null;
       const variants = pickVariants(extractVariants(source));
       if (variants.length === 0) {

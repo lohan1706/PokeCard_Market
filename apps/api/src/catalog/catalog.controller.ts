@@ -1,4 +1,12 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator';
 import { CatalogService } from './catalog.service';
@@ -30,6 +38,14 @@ export class CatalogController {
     @Query('variant') variant?: string,
   ) {
     return this.catalog.history(id, variant?.trim() || undefined);
+  }
+
+  @Get(':id/image')
+  @Header('Cache-Control', 'public, max-age=86400')
+  @ApiOkResponse({ description: 'Illustration de la carte' })
+  async image(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    const image = await this.catalog.image(id);
+    return new StreamableFile(image.bytes, { type: image.contentType });
   }
 
   @Get(':id')

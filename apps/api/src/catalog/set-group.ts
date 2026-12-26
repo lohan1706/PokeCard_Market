@@ -108,6 +108,24 @@ export function groupSets(sets: SetRecord[]): GroupedSet[] {
     .sort((left, right) => left.name.localeCompare(right.name, 'fr'));
 }
 
+const CLASSIC_COMPANIONS: Record<string, string> = {
+  '30th': '30th-c',
+  cel25: 'cel25cc',
+};
+
+export function withClassicCollection(sets: SetRecord[], codes: string[]): string[] {
+  const keys = new Set(codes.map((code) => canonicalSetKey(code)));
+  const extra = sets
+    .filter((set) => {
+      const key = canonicalSetKey(set.code);
+      return Object.entries(CLASSIC_COMPANIONS).some(
+        ([main, classic]) => keys.has(main) && !keys.has(classic) && key === classic,
+      );
+    })
+    .map((set) => set.code);
+  return [...new Set([...codes, ...extra])];
+}
+
 export function resolveSetCodes(sets: SetRecord[], requested: string): string[] {
   const trimmed = requested.trim();
   const key = canonicalSetKey(trimmed);

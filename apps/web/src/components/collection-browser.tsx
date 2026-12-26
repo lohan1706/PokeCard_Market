@@ -5,6 +5,26 @@ import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { PriceChart } from './price-chart';
 
+function CollectionThumb({ item }: { item: CollectionItem }) {
+  const cardId = item.kind === 'card' ? item.href.split('/').pop() : null;
+  const fallback = cardId ? buildApiUrl(`/cards/${cardId}/image`) : null;
+  const [failed, setFailed] = useState<string[]>([]);
+  const image = [item.imageUrl, fallback].find((url) => url && !failed.includes(url)) ?? null;
+  if (!image) {
+    return null;
+  }
+  return (
+    // Catalog images stay on their hosts; a missing scan falls back to our API.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={image}
+      alt=""
+      className="h-16 w-16 rounded-lg bg-slate-50 object-contain"
+      onError={() => setFailed((current) => [...current, image])}
+    />
+  );
+}
+
 type CollectionItem = {
   id: string;
   kind: 'card' | 'sealed';
@@ -125,15 +145,7 @@ export function CollectionBrowser() {
               className="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
             >
               <div className="flex items-center gap-4">
-                {item.imageUrl ? (
-                  // Catalog images stay on their hosts; sealed photos come from our API.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.imageUrl}
-                    alt=""
-                    className="h-16 w-16 rounded-lg bg-slate-50 object-contain"
-                  />
-                ) : null}
+                <CollectionThumb item={item} />
                 <div>
                   <Link href={item.href} className="font-medium text-sky-800 hover:underline">
                     {item.name}

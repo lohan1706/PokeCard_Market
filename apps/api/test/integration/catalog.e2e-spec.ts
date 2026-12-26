@@ -203,6 +203,19 @@ describe('catalog', () => {
       pageSize: 1,
     });
     expect(frenchDescending.body.items[0].name).toBe('Mew');
+
+    const reprints = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th',
+      language: 'fr',
+      name: 'Dracaufeu',
+    });
+    expect(reprints.body.items.map((item: { name: string }) => item.name)).toContain('Dracaufeu');
+    const classicOnly = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th-c',
+      language: 'fr',
+      pageSize: 1,
+    });
+    expect(classicOnly.body.total).toBe(30);
   });
 
   it('can use the trigram and rarity indexes when a sequential scan is disabled', async () => {
