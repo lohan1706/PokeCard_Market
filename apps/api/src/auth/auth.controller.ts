@@ -7,8 +7,10 @@ import { AuthService } from './auth.service';
 import type { AuthenticatedUser } from './auth.types';
 import { readCookie } from './cookies';
 import { CurrentUser } from './current-user.decorator';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { Public } from './public.decorator';
 
 @ApiTags('auth')
@@ -55,6 +57,21 @@ export class AuthController {
   ): Promise<void> {
     await this.authService.logout(readCookie(request.headers.cookie, SESSION_COOKIE_NAME));
     this.cookies.clear(response);
+  }
+
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Demande de réinitialisation acceptée' })
+  forgot(@Body() dto: ForgotPasswordDto) {
+    return this.authService.requestPasswordReset(dto.email);
+  }
+
+  @Public()
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reset(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.authService.resetPassword(dto.token, dto.password);
   }
 
   @Get('me')

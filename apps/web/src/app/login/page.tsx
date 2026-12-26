@@ -13,6 +13,11 @@ export default async function LoginPage({
       <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Compte</p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">Connexion</h1>
       <LoginForm registered={params.registered === '1'} nextPath={safeNextPath(params.next)} />
+      <p className="mt-4 text-sm text-slate-600">
+        <Link href="/forgot-password" className="font-medium text-sky-800">
+          Mot de passe oublié
+        </Link>
+      </p>
       <p className="mt-6 text-sm text-slate-600">
         Pas encore de compte ?{' '}
         <Link href="/register" className="font-medium text-sky-800">

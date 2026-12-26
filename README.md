@@ -9,7 +9,7 @@ Catalogue réel des extensions Pokémon, avec un prix de référence Cardmarket 
 - Base : PostgreSQL 16, Prisma
 - Qualité : ESLint, Prettier, TypeScript strict
 - Tests : Jest et Supertest pour l’API, Vitest pour le frontend, Playwright préparé pour le parcours navigateur
-- Infrastructure : Docker, Docker Compose
+- Infrastructure : Docker, Docker Compose, GitHub Actions
 
 ## Prérequis
 
@@ -51,16 +51,20 @@ pnpm dev
 
 Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstration, hachés en scrypt, restent valides et sont convertis à la première connexion. La session est un cookie `HttpOnly` nommé `pcm_session`. Seul son empreinte SHA-256 est stockée. Les routes protégées exigent ce cookie. `GET /api/v1/admin/summary` est réservé au rôle `ADMIN`.
 
-| Méthode | Route                   |
-| ------- | ----------------------- |
-| `POST`  | `/api/v1/auth/register` |
-| `POST`  | `/api/v1/auth/login`    |
-| `POST`  | `/api/v1/auth/logout`   |
-| `GET`   | `/api/v1/auth/me`       |
-| `GET`   | `/api/v1/dashboard`     |
-| `GET`   | `/api/v1/admin/summary` |
+| Méthode | Route                          |
+| ------- | ------------------------------ |
+| `POST`  | `/api/v1/auth/register`        |
+| `POST`  | `/api/v1/auth/login`           |
+| `POST`  | `/api/v1/auth/logout`          |
+| `POST`  | `/api/v1/auth/password/forgot` |
+| `POST`  | `/api/v1/auth/password/reset`  |
+| `GET`   | `/api/v1/auth/me`              |
+| `GET`   | `/api/v1/dashboard`            |
+| `GET`   | `/api/v1/admin/summary`        |
 
-Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`.
+Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/trends`.
+
+La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Sans serveur d’e-mail, `PASSWORD_RESET_SHOW_LINK=true` affiche le lien de réinitialisation. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 
@@ -93,6 +97,6 @@ pnpm test:e2e
 pnpm db:validate
 ```
 
-Les tests d’intégration appellent la santé de l’API et le parcours d’authentification contre PostgreSQL. Playwright couvre la page d’accueil, l’inscription, la connexion, le tableau de bord et la déconnexion.
+Les tests d’intégration appellent la santé de l’API, l’authentification, la réinitialisation du mot de passe et les tendances contre PostgreSQL. Playwright couvre l’accueil, l’inscription, la connexion, la réinitialisation du mot de passe, le catalogue, la collection, les alertes et les tendances.
 
 Les variables sont documentées dans `.env.example`. Ne commitez pas `.env`. `ADMIN_EMAIL`, `ADMIN_PASSWORD` et `POKEMON_TCG_API_KEY` sont réservées aux prochaines étapes.

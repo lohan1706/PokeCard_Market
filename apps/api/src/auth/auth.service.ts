@@ -130,6 +130,54 @@ export class AuthService {
     return { token, user: publicUser };
   }
 
+  async requestPasswordReset(email: string): Promise<{ message: string; resetPath?: string }> {
+    const message =
+      'Si un compte existe pour cette adresse, un lien de réinitialisation a été créé.';
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
+    if (!user || user.disabledAt) {
+      return { message };
+    }
+
+    const token = createSessionToken();
+    await this.prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: hashSessionToken(token),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+
+    const showLink = process.env.PASSWORD_RESET_SHOW_LINK === 'true';
+    return showLink ? { message, resetPath: `/reset-password?token=${token}` } : { message };
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    const stored = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash: hashSessionToken(token) },
+    });
+    if (!stored || stored.usedAt || stored.expiresAt.getTime() <= Date.now()) {
+      throw new UnauthorizedException('Lien de réinitialisation invalide ou expiré');
+    }
+
+    const passwordHash = await hashPassword(password);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: stored.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordResetToken.update({
+        where: { id: stored.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.session.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+  }
+
   async logout(token: string | undefined): Promise<void> {
     if (!token) {
       return;
