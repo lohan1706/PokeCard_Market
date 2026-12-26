@@ -11,8 +11,8 @@ export type DealRow = {
 
 export type DealsPage = {
   ready: boolean;
-  cards: { comparedOn: string | null; previousOn: string | null };
-  sealed: { comparedOn: string | null; previousOn: string | null };
+  cards: { comparedOn: string | null; previousOn: string | null; falls: DealRow[] };
+  sealed: { comparedOn: string | null; previousOn: string | null; falls: DealRow[] };
   items: DealRow[];
 };
 

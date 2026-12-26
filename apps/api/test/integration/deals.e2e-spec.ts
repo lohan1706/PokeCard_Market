@@ -73,8 +73,8 @@ describe('deals', () => {
     expect(response.status).toBe(200);
     expect(response.body.ready).toBe(true);
     expect(response.body.items.length).toBeGreaterThan(0);
-    expect(response.body.items.some((item: { kind: string }) => item.kind === 'card')).toBe(true);
-    expect(response.body.items.some((item: { kind: string }) => item.kind === 'sealed')).toBe(true);
+    expect(response.body.cards.falls.length).toBeGreaterThan(0);
+    expect(response.body.sealed.falls.length).toBeGreaterThan(0);
     const percents = response.body.items.map((item: { changePercent: string }) =>
       Number(item.changePercent),
     );

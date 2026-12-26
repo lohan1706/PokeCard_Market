@@ -56,7 +56,16 @@ export default async function HomePage() {
             Les meilleures affaires sont indisponibles.
           </p>
         ) : (
-          <DealsList deals={deals} limit={6} />
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold tracking-tight">Cartes</h3>
+              <DealsList deals={deals} items={deals.cards.falls} limit={3} />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold tracking-tight">Produits scellés</h3>
+              <DealsList deals={deals} items={deals.sealed.falls} limit={3} />
+            </div>
+          </div>
         )}
       </section>
       <p className="mt-6 text-sm text-slate-500">

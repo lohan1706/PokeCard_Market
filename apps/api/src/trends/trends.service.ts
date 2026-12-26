@@ -1,6 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+export function reliableMove(row: {
+  previous: string;
+  current: string;
+  previousBasis: string | null;
+  currentBasis: string | null;
+  previousLow: string | null;
+  currentLow: string | null;
+}): boolean {
+  if (row.previousBasis && row.currentBasis && row.previousBasis !== row.currentBasis) {
+    return false;
+  }
+  if (Number(row.previous) < 1 || Number(row.current) < 1) {
+    return false;
+  }
+  if (Number(row.current) < Number(row.previous) * 0.15) {
+    return false;
+  }
+  return priceFitsLow(row.previous, row.previousLow) && priceFitsLow(row.current, row.currentLow);
+}
+
+function priceFitsLow(market: string, low: string | null): boolean {
+  if (!low) {
+    return true;
+  }
+  return Number(market) >= Number(low) * 0.5;
+}
+
 export type TrendRow = {
   id: string;
   name: string;
@@ -43,6 +70,10 @@ export class TrendsService {
         previous: string;
         current: string;
         changePercent: string;
+        previousBasis: string | null;
+        currentBasis: string | null;
+        previousLow: string | null;
+        currentLow: string | null;
       }>
     >`
       SELECT c.id,
@@ -50,7 +81,11 @@ export class TrendsService {
              s.name AS "setName",
              previous.market::text AS previous,
              latest.market::text AS current,
-             ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent"
+             ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent",
+             previous."priceBasis" AS "previousBasis",
+             latest."priceBasis" AS "currentBasis",
+             previous.low::text AS "previousLow",
+             latest.low::text AS "currentLow"
       FROM "PriceHistory" latest
       JOIN "PriceHistory" previous
         ON previous."cardVariantId" = latest."cardVariantId"
@@ -65,10 +100,19 @@ export class TrendsService {
         AND previous."capturedOn" = ${days[1].capturedOn}
         AND previous.market > 0
         AND latest.market <> previous.market
+        AND (
+          previous."priceBasis" IS NULL
+          OR latest."priceBasis" IS NULL
+          OR previous."priceBasis" = latest."priceBasis"
+        )
+        AND (latest.low IS NULL OR latest.market >= latest.low * 0.5)
+        AND (previous.low IS NULL OR previous.market >= previous.low * 0.5)
+        AND latest.market >= 1
+        AND previous.market >= 1
+        AND (latest.market >= previous.market OR latest.market >= previous.market * 0.15)
       ORDER BY ABS((latest.market - previous.market) / previous.market) DESC
-      LIMIT 200
     `;
-    return this.split(rows, days[0].capturedOn, days[1].capturedOn, (row) => ({
+    return this.split(rows.filter(reliableMove), days[0].capturedOn, days[1].capturedOn, (row) => ({
       id: row.id,
       name: row.name,
       detail: row.setName,
@@ -98,6 +142,10 @@ export class TrendsService {
         previous: string;
         current: string;
         changePercent: string;
+        previousBasis: string | null;
+        currentBasis: string | null;
+        previousLow: string | null;
+        currentLow: string | null;
       }>
     >`
       SELECT p.id,
@@ -105,7 +153,11 @@ export class TrendsService {
              p.category,
              previous.market::text AS previous,
              latest.market::text AS current,
-             ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent"
+             ROUND(((latest.market - previous.market) / previous.market) * 100, 2)::text AS "changePercent",
+             previous."priceBasis" AS "previousBasis",
+             latest."priceBasis" AS "currentBasis",
+             previous.low::text AS "previousLow",
+             latest.low::text AS "currentLow"
       FROM "SealedPriceHistory" latest
       JOIN "SealedPriceHistory" previous
         ON previous."sealedProductId" = latest."sealedProductId"
@@ -117,10 +169,19 @@ export class TrendsService {
         AND previous."capturedOn" = ${days[1].capturedOn}
         AND previous.market > 0
         AND latest.market <> previous.market
+        AND (
+          previous."priceBasis" IS NULL
+          OR latest."priceBasis" IS NULL
+          OR previous."priceBasis" = latest."priceBasis"
+        )
+        AND (latest.low IS NULL OR latest.market >= latest.low * 0.5)
+        AND (previous.low IS NULL OR previous.market >= previous.low * 0.5)
+        AND latest.market >= 1
+        AND previous.market >= 1
+        AND (latest.market >= previous.market OR latest.market >= previous.market * 0.15)
       ORDER BY ABS((latest.market - previous.market) / previous.market) DESC
-      LIMIT 200
     `;
-    return this.split(rows, days[0].capturedOn, days[1].capturedOn, (row) => ({
+    return this.split(rows.filter(reliableMove), days[0].capturedOn, days[1].capturedOn, (row) => ({
       id: row.id,
       name: row.name,
       detail: row.category,

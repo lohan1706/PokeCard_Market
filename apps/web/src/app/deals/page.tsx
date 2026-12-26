@@ -20,7 +20,14 @@ export default async function DealsRoute() {
       ) : (
         <div className="mt-8">
           <DealsPeriod deals={deals} />
-          <DealsList deals={deals} />
+          <section className="mt-8">
+            <h2 className="text-2xl font-semibold tracking-tight">Cartes</h2>
+            <DealsList deals={deals} items={deals.cards.falls} />
+          </section>
+          <section className="mt-8">
+            <h2 className="text-2xl font-semibold tracking-tight">Produits scellés</h2>
+            <DealsList deals={deals} items={deals.sealed.falls} />
+          </section>
         </div>
       )}
     </main>

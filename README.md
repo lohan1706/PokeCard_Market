@@ -29,7 +29,7 @@ docker compose up --build
 - OpenAPI : http://localhost:3001/api/docs
 - PostgreSQL : `localhost:5432`
 
-Le conteneur API applique les migrations Prisma au démarrage. Le worker met à jour les prix Cardmarket une fois par jour et le catalogue une fois par semaine. En local :
+Le conteneur API applique les migrations Prisma au démarrage. Au premier démarrage, le worker ajoute un relevé réel d’environ un mois plus tôt, pour que les tendances et les meilleures affaires aient deux dates. Ensuite, il met à jour les prix Cardmarket une fois par jour et le catalogue une fois par semaine. En local :
 
 ```bash
 pnpm --filter @pokecard/api build
@@ -64,7 +64,7 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 
 Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`, `/deals`, `/trends`.
 
-La page `/deals` et l’accueil listent les cartes et produits scellés dont le prix a le plus baissé entre les deux derniers relevés. La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
+La page `/deals` et l’accueil listent les cartes et produits scellés dont le prix a le plus baissé entre les deux derniers relevés. Au démarrage, le relevé précédent vient d’environ un mois plus tôt. La page `/trends` compare les deux derniers relevés Cardmarket et affiche les plus fortes hausses et baisses. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 

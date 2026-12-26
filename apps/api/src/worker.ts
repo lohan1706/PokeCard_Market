@@ -5,6 +5,7 @@ import { PrismaClient } from './generated/prisma/client';
 import { parseEnv } from './config/env.schema';
 import { evaluatePriceAlerts } from './alerts/evaluate-alerts';
 import { refreshCatalog } from './refresh/catalog-refresh';
+import { backfillLastMonthHistory } from './refresh/history-backfill';
 import { refreshCardmarketPrices } from './refresh/price-refresh';
 import { CATALOG_REFRESH_MS, PRICE_REFRESH_MS, refreshDue } from './refresh/reference-price';
 
@@ -61,6 +62,17 @@ async function tick(prisma: PrismaClient): Promise<void> {
   }
 
   const now = new Date();
+  try {
+    const backfill = await backfillLastMonthHistory(prisma);
+    if (!backfill.skipped) {
+      console.log(
+        `History backfill ${backfill.previousOn} -> ${backfill.comparedOn}: ${backfill.cardPrices} card prices, ${backfill.sealedPrices} sealed prices`,
+      );
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+  }
+
   if (refreshDue(await lastSuccess(prisma, provider.id, 'SETS'), now, CATALOG_REFRESH_MS)) {
     console.log('Weekly catalog refresh started');
     await recordRun(prisma, provider.id, 'SETS', async () => {

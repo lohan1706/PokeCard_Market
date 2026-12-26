@@ -1,8 +1,17 @@
 import Link from 'next/link';
 import type { DealRow, DealsPage } from '@/lib/deals';
 
-export function DealsList({ deals, limit }: { deals: DealsPage; limit?: number }) {
-  const items = limit ? deals.items.slice(0, limit) : deals.items;
+export function DealsList({
+  deals,
+  items,
+  limit,
+}: {
+  deals: DealsPage;
+  items?: DealRow[];
+  limit?: number;
+}) {
+  const rows = items ?? deals.items;
+  const visible = limit ? rows.slice(0, limit) : rows;
   if (!deals.ready) {
     return (
       <p className="mt-3 text-sm text-slate-600">
@@ -10,12 +19,12 @@ export function DealsList({ deals, limit }: { deals: DealsPage; limit?: number }
       </p>
     );
   }
-  if (items.length === 0) {
+  if (visible.length === 0) {
     return <p className="mt-3 text-sm text-slate-600">Aucune baisse sur cette période.</p>;
   }
   return (
     <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
-      {items.map((item) => (
+      {visible.map((item) => (
         <DealItem key={`${item.kind}-${item.id}-${item.detail}`} item={item} />
       ))}
     </ul>

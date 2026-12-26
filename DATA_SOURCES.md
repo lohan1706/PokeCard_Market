@@ -73,6 +73,8 @@ Cardmarket publie en revanche des fichiers quotidiens, sans clé :
 - `https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json`
 - `https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_6.json`
 
+Ce guide est écrasé chaque jour. Pour démarrer avec un relevé d’environ un mois, l’application lit l’archive publique du même guide : `https://raw.githubusercontent.com/ZyzyThePizi/pokemon-price-data/main/history/`. Elle n’écrit que l’historique. Les prix courants restent ceux du guide Cardmarket du jour. Les pages HTML de Cardmarket ne sont pas téléchargées.
+
 L’annonce officielle et l’article Scryfall x Cardmarket indiquent que le catalogue et les paramètres de prix sont publics et qu’une application peut les intégrer. Le prix de référence retenu est `trend` s’il est strictement positif, sinon `avg`, sinon `low`. Un prix absent reste indisponible. Ce n’est pas une cote officielle garantie, et le guide ne distingue ni l’état ni la langue.
 
 Cardmarket vend pourtant chaque exemplaire selon un état : Mint, Near Mint, Excellent, Good, Light Played, Played, Poor. Comme le guide public ne donne pas de prix par état, l’application affiche le prix de référence tous états, puis une estimation par état. Near Mint reprend le prix de référence. Les autres états appliquent un coefficient interne : Mint 1,15 ; Excellent 0,85 ; Good 0,70 ; Light Played 0,50 ; Played 0,35 ; Poor 0,20. Ces montants ne sont pas des annonces Cardmarket.

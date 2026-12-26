@@ -8,6 +8,8 @@ test('shows the best deals tab and the homepage preview', async ({ page }) => {
   await expect(
     page.getByText('La liste ne dépend pas de votre collection.', { exact: false }),
   ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Produits scellés' })).toBeVisible();
 
   await page.goto('/');
   await page
