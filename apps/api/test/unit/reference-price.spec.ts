@@ -41,6 +41,10 @@ describe('reference price', () => {
       market: '2.50',
       basis: 'LOW',
     });
+    expect(referencePrice({ trend: 22.49, avg: 50, low: 59 })).toMatchObject({
+      market: '22.49',
+      basis: 'TREND',
+    });
   });
 
   it('reads the guide day and decides when a refresh is due', () => {

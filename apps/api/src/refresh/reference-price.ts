@@ -20,10 +20,13 @@ function money(value: number | null | undefined): string | null {
 
 function trendLooksBroken(trend: string, avg: string | null, low: string | null): boolean {
   const value = Number(trend);
-  if (low && value < Number(low) * 0.5) {
+  if (value >= 0.1) {
+    return false;
+  }
+  if (low && Number(low) >= 1 && value < Number(low) * 0.5) {
     return true;
   }
-  if (avg && value < Number(avg) * 0.5) {
+  if (avg && Number(avg) >= 1 && value < Number(avg) * 0.5) {
     return true;
   }
   return false;
