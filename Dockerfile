@@ -29,7 +29,8 @@ ENV NODE_ENV=production
 COPY --from=build /repo/node_modules /repo/node_modules
 COPY --from=build /repo/apps/api /repo/apps/api
 COPY --from=build /repo/docker/api-entrypoint.sh /usr/local/bin/api-entrypoint.sh
-RUN chmod +x /usr/local/bin/api-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/api-entrypoint.sh \
+  && chmod +x /usr/local/bin/api-entrypoint.sh
 EXPOSE 3001
 ENTRYPOINT ["api-entrypoint.sh"]
 CMD ["node", "dist/main.js"]
