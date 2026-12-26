@@ -17,7 +17,7 @@ docker compose up --build -d
 docker compose exec api ./node_modules/.bin/tsx prisma/seed.ts
 ```
 
-Le conteneur API applique les migrations au démarrage. Le seed charge le catalogue réel. Il peut être relancé : il ne duplique pas les prix.
+Le conteneur API applique les migrations au démarrage. Le seed charge le catalogue réel. Il peut être relancé : il ne duplique pas les prix. Sur Windows, reconstruisez les images après une mise à jour du projet : `docker compose up --build -d`.
 
 - Application : port 3000
 - API : port 3001, santé sur `/api/v1/health`
