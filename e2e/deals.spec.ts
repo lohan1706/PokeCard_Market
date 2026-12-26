@@ -10,9 +10,9 @@ test('shows the best deals tab and the homepage preview', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cartes' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Produits scellés' })).toBeVisible();
-  const source = page.getByRole('link', { name: 'Voir sur Cardmarket' }).first();
+  const source = page.getByRole('link', { name: 'Voir les offres sur Cardmarket' }).first();
   if (await source.count()) {
-    await expect(source).toHaveAttribute('href', /cardmarket\.com/);
+    await expect(source).toHaveAttribute('href', /cardmarket\.com.*language=/);
   }
 
   await page.goto('/');

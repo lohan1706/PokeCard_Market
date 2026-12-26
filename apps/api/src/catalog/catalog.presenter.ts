@@ -141,7 +141,9 @@ export function presentCard(
       currency: price?.currency.trim() ?? null,
       capturedOn: formatDay(price?.capturedOn ?? null),
       source: price?.provider.name ?? null,
-      sourceUrl: cardmarketProductUrl(printing.cardmarketProductId),
+      sourceUrl: cardmarketProductUrl(printing.cardmarketProductId, {
+        language: card.set.language,
+      }),
       priceBasis: price?.priceBasis ?? null,
       conditions: conditionPrices(reference, conditions),
     };

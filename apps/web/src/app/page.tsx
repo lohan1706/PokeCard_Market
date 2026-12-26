@@ -49,7 +49,8 @@ export default async function HomePage() {
           </Link>
         </div>
         <p className="mt-2 text-sm text-slate-600">
-          Les cartes et produits scellés dont le prix a le plus baissé, même hors collection.
+          Les cartes et produits scellés dont le prix de référence Cardmarket a le plus baissé,
+          toutes langues et tous états, même hors collection.
         </p>
         {!deals ? (
           <p role="alert" className="mt-4 text-rose-800">

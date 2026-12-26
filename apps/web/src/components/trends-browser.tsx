@@ -83,8 +83,8 @@ function TrendList({ title, rows }: { title: string; rows: TrendRow[] }) {
                 {row.name}
               </Link>
               <p className="text-sm text-slate-600">
-                {row.detail} · {row.previous} € → {row.current} € · {row.changePercent} % · tous
-                états
+                {row.detail} · prix de référence {row.previous} € → {row.current} € ·{' '}
+                {row.changePercent} % · toutes langues, tous états
               </p>
               {row.sourceUrl ? (
                 <a
@@ -93,7 +93,7 @@ function TrendList({ title, rows }: { title: string; rows: TrendRow[] }) {
                   rel="noreferrer"
                   className="text-sm font-medium text-sky-800 hover:underline"
                 >
-                  Voir sur Cardmarket
+                  Voir les offres sur Cardmarket
                 </a>
               ) : null}
             </li>

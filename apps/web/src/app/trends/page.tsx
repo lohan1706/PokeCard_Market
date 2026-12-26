@@ -42,7 +42,7 @@ export default async function TrendsRoute() {
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Tendances</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
         Plus fortes hausses et baisses du prix de référence Cardmarket entre les deux derniers
-        relevés.
+        relevés. Ce prix mélange toutes les langues et tous les états.
       </p>
       {!trends ? (
         <p role="alert" className="mt-8 text-rose-800">

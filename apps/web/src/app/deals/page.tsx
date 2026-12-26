@@ -21,8 +21,8 @@ export default async function DealsRoute() {
         <div className="mt-8">
           <DealsPeriod deals={deals} />
           <p className="mt-2 text-sm text-slate-600">
-            Le prix de référence mélange tous les états. Le lien Cardmarket ouvre la fiche du
-            produit, où les annonces sont séparées par état.
+            Le prix de référence Cardmarket mélange toutes les langues et tous les états. Le lien
+            ouvre les offres de la langue de la carte, pour vérifier le prix réel.
           </p>
           <DealsBrowser deals={deals} />
         </div>

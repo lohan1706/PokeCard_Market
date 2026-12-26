@@ -16,8 +16,8 @@ export default async function CardsPage({
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Cartes</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
         Catalogue en français, anglais, italien, japonais et chinois. Le prix de référence
-        Cardmarket mélange tous les états et toutes les langues : le guide public ne donne pas de
-        prix séparé par langue. Choisissez un état pour voir une estimation selon l’échelle
+        Cardmarket mélange toutes les langues et tous les états. Le lien Cardmarket ouvre les offres
+        de la langue de la carte. Un état choisi affiche seulement une estimation, pas un prix
         Cardmarket. Les images restent hébergées par TCGdex.{' '}
         <Link href="/sealed" className="font-medium text-sky-800 hover:underline">
           Voir les blisters, ETB et coffrets

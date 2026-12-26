@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { cardmarketProductUrl } from '../catalog/cardmarket-url';
 import { PrismaService } from '../prisma/prisma.service';
+import { defaultSealedLanguage } from '../sealed/sealed-language';
 
 export function reliableMove(row: {
   previous: string;
@@ -77,11 +78,13 @@ export class TrendsService {
         previousLow: string | null;
         currentLow: string | null;
         cardmarketProductId: number | null;
+        language: string;
       }>
     >`
       SELECT c.id,
              c.name,
              s.name AS "setName",
+             s.language AS language,
              cv."cardmarketProductId" AS "cardmarketProductId",
              previous.market::text AS previous,
              latest.market::text AS current,
@@ -121,7 +124,7 @@ export class TrendsService {
       name: row.name,
       detail: row.setName,
       href: `/cards/${row.id}`,
-      sourceUrl: cardmarketProductUrl(row.cardmarketProductId),
+      sourceUrl: cardmarketProductUrl(row.cardmarketProductId, { language: row.language }),
       previous: Number(row.previous).toFixed(2),
       current: Number(row.current).toFixed(2),
       changePercent: Number(row.changePercent).toFixed(2),
@@ -152,11 +155,13 @@ export class TrendsService {
         previousLow: string | null;
         currentLow: string | null;
         cardmarketProductId: number;
+        language: string | null;
       }>
     >`
       SELECT p.id,
              p.name,
              p.category,
+             s.language AS language,
              p."cardmarketProductId" AS "cardmarketProductId",
              previous.market::text AS previous,
              latest.market::text AS current,
@@ -171,6 +176,7 @@ export class TrendsService {
        AND previous."providerId" = latest."providerId"
        AND previous.currency = latest.currency
       JOIN "SealedProduct" p ON p.id = latest."sealedProductId"
+      LEFT JOIN "Set" s ON s.id = p."setId"
       WHERE latest.currency = 'EUR'
         AND latest."capturedOn" = ${days[0].capturedOn}
         AND previous."capturedOn" = ${days[1].capturedOn}
@@ -193,7 +199,9 @@ export class TrendsService {
       name: row.name,
       detail: row.category,
       href: `/sealed/${row.id}`,
-      sourceUrl: cardmarketProductUrl(row.cardmarketProductId),
+      sourceUrl: cardmarketProductUrl(row.cardmarketProductId, {
+        language: defaultSealedLanguage(row.name, row.language),
+      }),
       previous: Number(row.previous).toFixed(2),
       current: Number(row.current).toFixed(2),
       changePercent: Number(row.changePercent).toFixed(2),

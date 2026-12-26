@@ -154,6 +154,9 @@ export function SealedDetail({ id }: { id: string }) {
           <p className="mt-4 text-2xl font-semibold">
             {item.market ? `${item.market} €` : 'Prix indisponible'}
           </p>
+          <p className="mt-1 text-sm text-slate-600">
+            Prix de référence Cardmarket, toutes langues et tous états
+          </p>
           {item.sourceUrl ? (
             <p className="mt-2 text-sm">
               <a
@@ -162,7 +165,7 @@ export function SealedDetail({ id }: { id: string }) {
                 rel="noreferrer"
                 className="font-medium text-sky-800 hover:underline"
               >
-                Voir sur Cardmarket
+                Voir les offres sur Cardmarket
               </a>
             </p>
           ) : null}
