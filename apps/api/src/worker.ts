@@ -3,6 +3,7 @@ import './config/load-dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client';
 import { parseEnv } from './config/env.schema';
+import { evaluatePriceAlerts } from './alerts/evaluate-alerts';
 import { refreshCatalog } from './refresh/catalog-refresh';
 import { refreshCardmarketPrices } from './refresh/price-refresh';
 import { CATALOG_REFRESH_MS, PRICE_REFRESH_MS, refreshDue } from './refresh/reference-price';
@@ -78,6 +79,8 @@ async function tick(prisma: PrismaClient): Promise<void> {
       console.log(
         `Price refresh ${result.capturedOn}: ${result.cardPrices} card prices, ${result.sealedPrices} sealed prices`,
       );
+      const triggered = await evaluatePriceAlerts(prisma);
+      console.log(`Price alerts triggered: ${triggered}`);
       return {
         pricesWritten: result.cardPrices + result.sealedPrices,
         setsSeen: 0,

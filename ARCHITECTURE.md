@@ -16,7 +16,7 @@ Le frontend appelle l’API en same-origin. `API_INTERNAL_URL` désigne NestJS d
 
 Le démarrage valide `DATABASE_URL`, `API_PORT` et `WEB_ORIGIN`. Prisma est branché avec l’adaptateur PostgreSQL. `GET /api/v1/health` exécute `SELECT 1` et répond `503` si la base est injoignable.
 
-`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `sealed` expose les produits scellés et leur prix de référence. `collection` recense les cartes et les produits scellés d’un compte, avec la valeur courante et la variation depuis le relevé de prix précédent. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Les modules encore absents : `users`, `watchlist`, `alerts`.
+`auth` ouvre une session opaque. `dashboard` et `admin` appliquent les rôles `USER` et `ADMIN`. `catalog` expose la recherche publique des cartes. `sealed` expose les produits scellés et leur prix de référence. `collection` recense les cartes et les produits scellés d’un compte, avec la valeur courante et la variation depuis le relevé de prix précédent. `alerts` enregistre un seuil par carte et crée une notification quand le prix de référence le franchit. `ingestion` prépare la synchronisation bornée, réservée aux administrateurs. Les modules encore absents : `users`, `watchlist`.
 
 ## Données
 
@@ -57,8 +57,8 @@ Le frontend parle à l’API en same-origin. `proxy.ts` redirige vers `/login` l
 
 ## Ingestion
 
-Le détail est dans `DATA_INGESTION.md` et `DATA_SOURCES.md`. Le worker reste inactif. `TCGDEX_SYNC_ENABLED` vaut `false` tant qu’un import réel n’est pas validé. Le catalogue `SEED` n’est pas modifié par le fournisseur `DEMO`.
+Le détail est dans `DATA_INGESTION.md` et `DATA_SOURCES.md`. Le worker met à jour les prix chaque jour, le catalogue chaque semaine, puis réévalue les alertes. `TCGDEX_SYNC_ENABLED` vaut `false` tant qu’un import réel n’est pas validé. Le catalogue `SEED` n’est pas modifié par le fournisseur `DEMO`.
 
 ## Hors périmètre
 
-Watchlist, alertes et synchronisation planifiée restent à développer. Le catalogue affiché vient du seed réel, pas d’un import PokéCardex.
+La watchlist reste à développer. Le catalogue affiché vient du seed réel, pas d’un import PokéCardex. Quelques extensions chinoises simplifiées n’ont encore aucun scan public.

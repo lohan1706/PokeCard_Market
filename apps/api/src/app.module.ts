@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AdminModule } from './admin/admin.module';
+import { AlertsModule } from './alerts/alerts.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CollectionModule } from './collection/collection.module';
@@ -25,6 +26,7 @@ import { PrismaModule } from './prisma/prisma.module';
     CollectionModule,
     DashboardModule,
     AdminModule,
+    AlertsModule,
     IngestionModule,
     SealedModule,
   ],

@@ -1,6 +1,6 @@
 # PokéCard Market
 
-Catalogue réel des extensions Pokémon, avec un prix de référence Cardmarket pour les cartes et les produits scellés. La collection et les alertes ne sont pas encore développées.
+Catalogue réel des extensions Pokémon, avec un prix de référence Cardmarket pour les cartes et les produits scellés. Un compte peut tenir sa collection et créer des alertes de prix.
 
 ## Stack
 
@@ -60,7 +60,7 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 | `GET`   | `/api/v1/dashboard`     |
 | `GET`   | `/api/v1/admin/summary` |
 
-Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`.
+Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`.
 
 ## Catalogue
 
@@ -68,7 +68,7 @@ Pages : `/register`, `/login`, `/dashboard`, `/admin`, `/cards`.
 
 ## Catalogue réel
 
-`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Ce guide ne sépare pas les états. La fiche carte affiche donc une estimation par état Cardmarket, de Mint à Poor. Les comptes de démonstration restent disponibles.
+`pnpm db:seed` est idempotent. Il charge le catalogue réel embarqué : extensions internationales en français, extensions japonaises, cartes et produits scellés. Les extensions fictives `LUM1` et `BRM1` sont retirées. Le prix de référence est le `trend` Cardmarket du guide public, ou la moyenne puis le prix bas si le trend manque. Ce guide ne sépare pas les états. La fiche carte affiche donc une estimation par état Cardmarket, de Mint à Poor. Le guide ne sépare pas non plus les langues : le français, l’anglais et l’italien partagent souvent le même produit Cardmarket, donc le même prix. Le japonais et le chinois ont parfois un autre produit. Les comptes de démonstration restent disponibles.
 
 Pour reconstruire le fichier de catalogue à partir des sources :
 

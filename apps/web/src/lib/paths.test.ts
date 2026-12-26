@@ -5,6 +5,7 @@ describe('route protection helpers', () => {
   it('protects the dashboard and administration', () => {
     expect(isProtectedPath('/dashboard')).toBe(true);
     expect(isProtectedPath('/collection')).toBe(true);
+    expect(isProtectedPath('/alerts')).toBe(true);
     expect(isProtectedPath('/admin/summary')).toBe(true);
     expect(isProtectedPath('/login')).toBe(false);
     expect(isAuthPath('/register')).toBe(true);

@@ -33,9 +33,14 @@ export function CardFace({ card, linked = true }: { card: CatalogCard; linked?: 
             onError={() => setFailed((current) => [...current, image])}
           />
         ) : (
-          <span className="absolute right-3 bottom-3 text-3xl font-semibold tracking-tight text-white/90">
-            {card.hp ?? '—'}
-          </span>
+          <>
+            <span className="absolute right-3 bottom-3 text-3xl font-semibold tracking-tight text-white/90">
+              {card.hp ?? '—'}
+            </span>
+            <span className="absolute bottom-3 left-3 text-xs font-medium text-white/90">
+              Scan indisponible
+            </span>
+          </>
         )}
         <span className="absolute top-3 left-3 rounded-full bg-white/80 px-2 py-1 text-xs font-semibold text-slate-800">
           {card.number}

@@ -7,6 +7,7 @@ import { buildApiUrl } from '@/lib/api';
 import { formatMarket, isCatalogCard, type CatalogCard } from '@/lib/catalog';
 import { LANGUAGE_LABELS } from '@/lib/languages';
 import { CardFace } from './card-face';
+import { AlertCreate } from './alert-create';
 import { CollectionAddCard } from './collection-add';
 import { PriceChart } from './price-chart';
 
@@ -138,11 +139,22 @@ export function CardDetail({ id }: { id: string }) {
                   {snapshot.card.languages?.map((entry) => (
                     <option key={entry.id} value={entry.language}>
                       {LANGUAGE_LABELS[entry.language] ?? entry.language}
+                      {entry.market
+                        ? ` · ${entry.market.amount} ${entry.market.currency === 'EUR' ? '€' : entry.market.currency}`
+                        : ''}
                     </option>
                   ))}
                 </select>
               </label>
-            ) : (
+            ) : null}
+            {(snapshot.card.languages?.length ?? 0) > 1 ? (
+              <p className="mt-2 text-sm text-slate-600">
+                Le guide Cardmarket donne un prix par produit, pas par langue. Le français,
+                l’anglais et l’italien partagent souvent le même produit, donc le même prix. Le
+                japonais et le chinois ont parfois un autre produit, donc un autre prix.
+              </p>
+            ) : null}
+            {(snapshot.card.languages?.length ?? 0) > 0 ? null : (
               <p className="mt-2 text-slate-600">langue {snapshot.card.set.language}</p>
             )}
             <p className="mt-6 text-sm font-medium tracking-wide text-slate-500 uppercase">
@@ -196,6 +208,7 @@ export function CardDetail({ id }: { id: string }) {
                           : [{ code: 'NM', label: 'Near Mint' }]
                       }
                     />
+                    <AlertCreate cardId={id} variant={variant.code} />
                   </li>
                 ))}
               </ul>
