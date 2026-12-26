@@ -8,13 +8,34 @@ export type SearchOption = {
   keywords?: string;
 };
 
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/(\d+)(?:st|nd|rd|th|e|er)/g, '$1')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function searchTokens(value: string): string[] {
+  return normalizeSearchText(value)
+    .split(' ')
+    .filter(Boolean)
+    .map((token) => (token.length > 4 && token.endsWith('s') ? token.slice(0, -1) : token));
+}
+
 export function scoreSearchOption(option: SearchOption, query: string): number {
-  const haystack = `${option.label} ${option.value} ${option.keywords ?? ''}`.toLowerCase();
+  const haystack = `${option.label} ${option.value} ${option.keywords ?? ''}`;
   const needle = query.trim().toLowerCase();
   if (!needle) {
     return 1;
   }
-  if (option.label.toLowerCase() === needle || option.value.toLowerCase() === needle) {
+  if (
+    option.label.toLowerCase() === needle ||
+    option.value.toLowerCase() === needle ||
+    normalizeSearchText(option.label) === normalizeSearchText(query)
+  ) {
     return 4;
   }
   if (
@@ -23,7 +44,12 @@ export function scoreSearchOption(option: SearchOption, query: string): number {
   ) {
     return 3;
   }
-  if (haystack.includes(needle)) {
+  if (haystack.toLowerCase().includes(needle)) {
+    return 2;
+  }
+  const haystackTokens = new Set(searchTokens(haystack));
+  const queryTokens = searchTokens(query);
+  if (queryTokens.length > 0 && queryTokens.every((token) => haystackTokens.has(token))) {
     return 2;
   }
   return 0;
@@ -31,11 +57,17 @@ export function scoreSearchOption(option: SearchOption, query: string): number {
 
 export function rankSearchOptions(options: SearchOption[], query: string): SearchOption[] {
   return options
-    .map((option) => ({ option, rank: scoreSearchOption(option, query) }))
+    .map((option) => ({
+      option,
+      rank: scoreSearchOption(option, query),
+      extra: Math.max(0, searchTokens(option.label).length - searchTokens(query).length),
+    }))
     .filter((item) => item.rank > 0)
     .sort(
       (left, right) =>
-        right.rank - left.rank || left.option.label.localeCompare(right.option.label, 'fr'),
+        right.rank - left.rank ||
+        left.extra - right.extra ||
+        left.option.label.localeCompare(right.option.label, 'fr'),
     )
     .map((item) => item.option);
 }

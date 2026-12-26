@@ -10,6 +10,12 @@ test.describe('catalog', () => {
     await expect(page.getByRole('option').first()).toBeVisible();
     expect(await page.getByRole('option').count()).toBeGreaterThan(100);
     await expect(page.getByRole('option', { name: 'Vivid Voltage' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Extension' }).fill('30 celebrations');
+    await expect(page.getByRole('option', { name: '30th Celebration', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/set=30th/);
+    await expect(page.getByText(/\d+ cartes/)).toBeVisible();
+    expect(await page.getByRole('heading', { level: 2 }).count()).toBeGreaterThan(0);
     await page.getByRole('combobox', { name: 'Extension' }).fill('151');
     await expect(page.getByRole('option', { name: '151' })).toHaveCount(1);
     await page.getByRole('option', { name: '151' }).click();
