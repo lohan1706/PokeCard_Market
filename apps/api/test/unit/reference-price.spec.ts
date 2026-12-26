@@ -1,4 +1,9 @@
-import { guideDay, referencePrice, refreshDue } from '../../src/refresh/reference-price';
+import {
+  guideDay,
+  referencePrice,
+  refreshDue,
+  sealedReferencePrice,
+} from '../../src/refresh/reference-price';
 
 describe('reference price', () => {
   it('prefers a positive trend, then average, then low', () => {
@@ -17,6 +22,25 @@ describe('reference price', () => {
       basis: 'LOW',
     });
     expect(referencePrice({ trend: 0, avg: 0, low: 0 })).toBeNull();
+  });
+
+  it('ignores a trend that collapses far below the average or the lowest offer', () => {
+    expect(referencePrice({ trend: 0.02, avg: 64.38, low: 52.95 })).toMatchObject({
+      market: '64.38',
+      basis: 'AVG',
+    });
+    expect(referencePrice({ trend: 0.02, avg: null, low: 14000 })).toMatchObject({
+      market: '14000.00',
+      basis: 'LOW',
+    });
+    expect(sealedReferencePrice({ trend: 0.02, avg: null, low: null })).toBeNull();
+    expect(sealedReferencePrice({ trend: 0.45, avg: 0.6, low: null })).toMatchObject({
+      market: '0.45',
+    });
+    expect(referencePrice({ trend: 0.05, avg: 0.05, low: 2.5 })).toMatchObject({
+      market: '2.50',
+      basis: 'LOW',
+    });
   });
 
   it('reads the guide day and decides when a refresh is due', () => {

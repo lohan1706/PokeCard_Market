@@ -18,23 +18,42 @@ function money(value: number | null | undefined): string | null {
   return value.toFixed(2);
 }
 
+function trendLooksBroken(trend: string, avg: string | null, low: string | null): boolean {
+  const value = Number(trend);
+  if (low && value < Number(low) * 0.5) {
+    return true;
+  }
+  if (avg && value < Number(avg) * 0.5) {
+    return true;
+  }
+  return false;
+}
+
 export function referencePrice(row: GuideRow | undefined): GuidePrice | null {
   if (!row) {
     return null;
   }
   const trend = money(row.trend);
-  if (trend) {
-    return { market: trend, low: money(row.low), mid: money(row.avg), basis: 'TREND' };
-  }
   const avg = money(row.avg);
-  if (avg) {
-    return { market: avg, low: money(row.low), mid: avg, basis: 'AVG' };
-  }
   const low = money(row.low);
+  if (trend && !trendLooksBroken(trend, avg, low)) {
+    return { market: trend, low, mid: avg, basis: 'TREND' };
+  }
+  if (avg && !(low && Number(avg) < Number(low) * 0.5)) {
+    return { market: avg, low, mid: avg, basis: 'AVG' };
+  }
   if (low) {
-    return { market: low, low, mid: null, basis: 'LOW' };
+    return { market: low, low, mid: avg, basis: 'LOW' };
   }
   return null;
+}
+
+export function sealedReferencePrice(row: GuideRow | undefined): GuidePrice | null {
+  const price = referencePrice(row);
+  if (!price || Number(price.market) < 0.1) {
+    return null;
+  }
+  return price;
 }
 
 export function guideDay(createdAt: string, now = new Date()): Date {

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client';
-import { referencePrice } from './reference-price';
+import { referencePrice, sealedReferencePrice } from './reference-price';
 
 const HISTORY_BASE =
   'https://raw.githubusercontent.com/ZyzyThePizi/pokemon-price-data/main/history';
@@ -184,7 +184,7 @@ export async function backfillLastMonthHistory(
     const row = shards
       .get(product.cardmarketProductId % SHARD_COUNT)
       ?.[String(product.cardmarketProductId)]?.find((entry) => entry[0] === previousOn);
-    const price = historyPrice(row);
+    const price = row ? sealedReferencePrice({ trend: row[2], low: row[1], avg: null }) : null;
     if (!price) {
       return [];
     }

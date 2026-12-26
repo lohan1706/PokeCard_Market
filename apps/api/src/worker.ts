@@ -7,6 +7,7 @@ import { evaluatePriceAlerts } from './alerts/evaluate-alerts';
 import { refreshCatalog } from './refresh/catalog-refresh';
 import { backfillLastMonthHistory } from './refresh/history-backfill';
 import { refreshCardmarketPrices } from './refresh/price-refresh';
+import { repairStoredPrices } from './refresh/repair-prices';
 import { CATALOG_REFRESH_MS, PRICE_REFRESH_MS, refreshDue } from './refresh/reference-price';
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -123,6 +124,14 @@ async function bootstrap(): Promise<void> {
   });
 
   console.log('Catalog worker started. Prices refresh daily, catalog weekly.');
+  try {
+    const repaired = await repairStoredPrices(prisma);
+    console.log(
+      `Price repair: ${repaired.cards} card prices, ${repaired.sealed} sealed prices, ${repaired.removedSealed} sealed prices removed`,
+    );
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+  }
   for (;;) {
     try {
       await tick(prisma);
