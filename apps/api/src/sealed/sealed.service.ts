@@ -10,6 +10,7 @@ export type SealedQuery = {
   set?: string;
   category?: string;
   language?: string;
+  direction: 'asc' | 'desc';
   page: number;
   pageSize: number;
 };
@@ -32,23 +33,51 @@ export class SealedService {
           }
         : {}),
     };
-    const [total, items] = await Promise.all([
+    const skip = (query.page - 1) * query.pageSize;
+    const direction = Prisma.raw(query.direction === 'desc' ? 'DESC' : 'ASC');
+    const filters = Prisma.sql`
+      ${query.name ? Prisma.sql`sp.name ILIKE ${`%${query.name}%`}` : Prisma.sql`TRUE`}
+      AND ${query.category ? Prisma.sql`sp.category = ${query.category}` : Prisma.sql`TRUE`}
+      AND ${
+        setCodes
+          ? setCodes.length === 0
+            ? Prisma.sql`FALSE`
+            : Prisma.sql`s.code IN (${Prisma.join(setCodes)})`
+          : Prisma.sql`TRUE`
+      }
+      AND ${query.language ? Prisma.sql`s.language = ${query.language}` : Prisma.sql`TRUE`}
+    `;
+    const [total, idRows] = await Promise.all([
       this.prisma.sealedProduct.count({ where }),
-      this.prisma.sealedProduct.findMany({
-        where,
-        orderBy: [{ name: 'asc' }],
-        skip: (query.page - 1) * query.pageSize,
-        take: query.pageSize,
-        include: {
-          set: { select: { code: true, name: true, language: true } },
-          prices: {
-            where: { currency: 'EUR' },
-            orderBy: { capturedOn: 'desc' },
-            take: 1,
-          },
-        },
-      }),
+      this.prisma.$queryRaw<Array<{ id: string }>>`
+        SELECT sp.id
+        FROM "SealedProduct" sp
+        LEFT JOIN "Set" s ON s.id = sp."setId"
+        LEFT JOIN "SealedPrice" p ON p."sealedProductId" = sp.id AND p.currency = 'EUR'
+        WHERE ${filters}
+        ORDER BY p.market ${direction} NULLS LAST, sp.name ASC
+        LIMIT ${query.pageSize} OFFSET ${skip}
+      `,
     ]);
+    const ids = idRows.map((row) => row.id);
+    const found = ids.length
+      ? await this.prisma.sealedProduct.findMany({
+          where: { id: { in: ids } },
+          include: {
+            set: { select: { code: true, name: true, language: true } },
+            prices: {
+              where: { currency: 'EUR' },
+              orderBy: { capturedOn: 'desc' },
+              take: 1,
+            },
+          },
+        })
+      : [];
+    const byId = new Map(found.map((item) => [item.id, item]));
+    const items = ids.flatMap((id) => {
+      const item = byId.get(id);
+      return item ? [item] : [];
+    });
 
     return {
       items: items.map((item) => {

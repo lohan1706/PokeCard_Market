@@ -174,6 +174,48 @@ describe('catalog', () => {
     });
     expect(english151.body.items[0].name).toBe('Abra');
     expect(english151.body.items[0].set.language).toBe('en');
+
+    const anniversary = filters.body.sets.find(
+      (set: { name: string }) => set.name === '30th Celebration',
+    ) as { code: string } | undefined;
+    expect(anniversary?.code).toBe('30th');
+    const anniversaryCards = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: anniversary?.code,
+      pageSize: 1,
+    });
+    expect(anniversaryCards.body.total).toBeGreaterThan(0);
+    const anniversaryByJapaneseKey = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: 'M6a',
+      pageSize: 1,
+    });
+    expect(anniversaryByJapaneseKey.body.total).toBe(anniversaryCards.body.total);
+    const anniversaryByName = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th Celebration',
+      pageSize: 1,
+    });
+    expect(anniversaryByName.body.total).toBe(anniversaryCards.body.total);
+
+    const frenchDescending = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th',
+      language: 'fr',
+      sort: 'price',
+      direction: 'desc',
+      pageSize: 1,
+    });
+    expect(frenchDescending.body.items[0].name).toBe('Mew');
+
+    const reprints = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th',
+      language: 'fr',
+      name: 'Dracaufeu',
+    });
+    expect(reprints.body.items.map((item: { name: string }) => item.name)).toContain('Dracaufeu');
+    const classicOnly = await request(app.getHttpServer()).get('/api/v1/cards').query({
+      set: '30th-c',
+      language: 'fr',
+      pageSize: 1,
+    });
+    expect(classicOnly.body.total).toBe(30);
   });
 
   it('can use the trigram and rarity indexes when a sequential scan is disabled', async () => {

@@ -3,6 +3,7 @@ import Link from 'next/link';
 const LINKS = [
   { href: '/cards', label: 'Cartes' },
   { href: '/sealed', label: 'Produits scellés' },
+  { href: '/collection', label: 'Collection' },
 ];
 
 export function SiteHeader() {

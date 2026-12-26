@@ -86,10 +86,24 @@ export async function refreshCatalog(prisma: PrismaClient): Promise<CatalogRefre
   const setIds = new Map(storedSets.map((set) => [set.code, set.id]));
   const existingCards = await prisma.card.findMany({
     where: { externalId: { startsWith: 'tcgdex:' } },
-    select: { externalId: true },
+    select: { externalId: true, imageUrl: true },
   });
-  const knownCards = new Set(existingCards.map((card) => card.externalId));
+  const knownCards = new Map(existingCards.map((card) => [card.externalId, card.imageUrl]));
   const missingCards = catalog.cards.filter((card) => !knownCards.has(card.externalId));
+  const imageUpdates = catalog.cards.filter(
+    (card) => knownCards.has(card.externalId) && knownCards.get(card.externalId) !== card.imageUrl,
+  );
+  for (let index = 0; index < imageUpdates.length; index += 200) {
+    const chunk = imageUpdates.slice(index, index + 200);
+    await prisma.$transaction(
+      chunk.map((card) =>
+        prisma.card.updateMany({
+          where: { externalId: card.externalId },
+          data: { imageUrl: card.imageUrl, imageLargeUrl: card.imageUrl },
+        }),
+      ),
+    );
+  }
 
   for (const card of missingCards) {
     const setId = setIds.get(card.setCode);

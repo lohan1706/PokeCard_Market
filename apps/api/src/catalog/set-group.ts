@@ -97,8 +97,8 @@ export function groupSets(sets: SetRecord[]): GroupedSet[] {
   }
 
   return [...grouped.entries()]
-    .map(([code, members]) => ({
-      code,
+    .map(([, members]) => ({
+      code: stableGroupCode(members),
       name: preferredName(members),
       languages: [...new Set(members.map((set) => set.language))].sort(),
       names: [...new Set(members.map((set) => set.name))],
@@ -108,10 +108,41 @@ export function groupSets(sets: SetRecord[]): GroupedSet[] {
     .sort((left, right) => left.name.localeCompare(right.name, 'fr'));
 }
 
+const CLASSIC_COMPANIONS: Record<string, string> = {
+  '30th': '30th-c',
+  cel25: 'cel25cc',
+};
+
+export function withClassicCollection(sets: SetRecord[], codes: string[]): string[] {
+  const keys = new Set(codes.map((code) => canonicalSetKey(code)));
+  const extra = sets
+    .filter((set) => {
+      const key = canonicalSetKey(set.code);
+      return Object.entries(CLASSIC_COMPANIONS).some(
+        ([main, classic]) => keys.has(main) && !keys.has(classic) && key === classic,
+      );
+    })
+    .map((set) => set.code);
+  return [...new Set([...codes, ...extra])];
+}
+
 export function resolveSetCodes(sets: SetRecord[], requested: string): string[] {
-  const key = canonicalSetKey(requested);
+  const trimmed = requested.trim();
+  const key = canonicalSetKey(trimmed);
+  const needle = trimmed.toLowerCase();
   const group = groupSets(sets).find(
-    (item) => item.code === key || item.codes.includes(requested) || item.code === requested,
+    (item) =>
+      item.code === key ||
+      item.code === trimmed ||
+      item.codes.includes(trimmed) ||
+      item.codes.some((code) => canonicalSetKey(code) === key) ||
+      item.names.some((name) => name.toLowerCase() === needle),
   );
   return group?.codes ?? [];
+}
+
+function stableGroupCode(members: SetRecord[]): string {
+  const keys = [...new Set(members.map((member) => canonicalSetKey(member.code)))].sort();
+  const rawCodes = new Set(members.map((member) => member.code));
+  return keys.find((key) => rawCodes.has(key)) ?? keys[0] ?? members[0]?.code ?? '';
 }

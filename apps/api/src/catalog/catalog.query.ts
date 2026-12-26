@@ -50,7 +50,7 @@ function defaultDirection(sort: CatalogSort): CatalogDirection {
 }
 
 export function normalizeCatalogQuery(input: CatalogQueryInput): CatalogQuery {
-  const sort = isSort(input.sort) ? input.sort : 'name';
+  const sort = isSort(input.sort) ? input.sort : 'price';
   const page = input.page && input.page > 0 ? Math.floor(input.page) : 1;
   const pageSize =
     input.pageSize && input.pageSize > 0

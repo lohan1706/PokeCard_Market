@@ -6,7 +6,8 @@ import type { ConditionQuote } from './condition-price';
 import type { CatalogQuery } from './catalog.query';
 import { catalogCardSelect } from './catalog.select';
 import { catalogFilterSql, catalogOrderSql } from './catalog.sql';
-import { groupSets, resolveSetCodes } from './set-group';
+import { fetchCardImage } from './card-image';
+import { groupSets, resolveSetCodes, withClassicCollection } from './set-group';
 
 export type CatalogPage = {
   items: CatalogCard[];
@@ -181,7 +182,34 @@ export class CatalogService {
     const sets = await this.prisma.set.findMany({
       select: { code: true, name: true, language: true },
     });
-    return resolveSetCodes(sets, requested);
+    return withClassicCollection(sets, resolveSetCodes(sets, requested));
+  }
+
+  async image(id: string) {
+    const card = await this.prisma.card.findUnique({
+      where: { id },
+      select: {
+        number: true,
+        imageUrl: true,
+        set: { select: { code: true } },
+        variants: { select: { cardmarketProductId: true } },
+      },
+    });
+    if (!card) {
+      throw new NotFoundException('Carte introuvable');
+    }
+    const image = await fetchCardImage({
+      imageUrl: card.imageUrl,
+      setCode: card.set.code,
+      number: card.number,
+      cardmarketProductIds: card.variants.flatMap((variant) =>
+        variant.cardmarketProductId ? [variant.cardmarketProductId] : [],
+      ),
+    });
+    if (!image) {
+      throw new NotFoundException('Image de la carte indisponible');
+    }
+    return image;
   }
 
   private async conditionQuotes(): Promise<ConditionQuote[]> {

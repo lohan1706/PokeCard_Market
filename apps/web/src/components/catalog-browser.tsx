@@ -14,6 +14,7 @@ import {
   type CatalogQuery,
 } from '@/lib/catalog';
 import { LANGUAGE_LABELS } from '@/lib/languages';
+import { setSearchKeywords } from '@/lib/set-key';
 import { CardFace } from './card-face';
 import { resolveSearchValue, SearchSelect, type SearchOption } from './search-select';
 
@@ -31,7 +32,7 @@ function setOptions(filters: CatalogFilters | null, language: string): SearchOpt
     .map((set) => ({
       value: set.code,
       label: (language && set.labels?.[language]) || set.name,
-      keywords: [set.code, set.name, ...(set.names ?? [])].join(' '),
+      keywords: setSearchKeywords(set),
     }));
 }
 
@@ -220,12 +221,12 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         </div>
         <div>
           <label htmlFor="catalog-direction" className="text-sm font-medium text-slate-700">
-            Sens
+            Prix
           </label>
           <select
             id="catalog-direction"
-            value={query.direction}
-            onChange={(event) => changeFilter({ direction: event.target.value })}
+            value={query.sort === 'price' ? query.direction : 'asc'}
+            onChange={(event) => changeFilter({ sort: 'price', direction: event.target.value })}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
           >
             <option value="asc">Croissant</option>

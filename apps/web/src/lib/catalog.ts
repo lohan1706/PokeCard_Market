@@ -84,7 +84,7 @@ export const EMPTY_CATALOG_QUERY: CatalogQuery = {
   language: '',
   variant: '',
   condition: '',
-  sort: 'name',
+  sort: 'price',
   direction: 'asc',
   page: 1,
 };
@@ -109,7 +109,7 @@ export function catalogQueryFromParams(
     language: one(params.language).trim(),
     variant: one(params.variant).trim(),
     condition: one(params.condition).trim().toUpperCase(),
-    sort: SORTS.has(sort) ? sort : 'name',
+    sort: SORTS.has(sort) ? sort : 'price',
     direction: DIRECTIONS.has(direction) ? direction : 'asc',
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
@@ -135,7 +135,7 @@ export function catalogHref(query: CatalogQuery): string {
   if (query.condition) {
     params.set('condition', query.condition);
   }
-  if (query.sort !== 'name') {
+  if (query.sort !== 'price') {
     params.set('sort', query.sort);
   }
   if (query.direction !== 'asc') {

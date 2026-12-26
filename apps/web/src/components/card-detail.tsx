@@ -7,6 +7,7 @@ import { buildApiUrl } from '@/lib/api';
 import { formatMarket, isCatalogCard, type CatalogCard } from '@/lib/catalog';
 import { LANGUAGE_LABELS } from '@/lib/languages';
 import { CardFace } from './card-face';
+import { CollectionAddCard } from './collection-add';
 import { PriceChart } from './price-chart';
 
 export function CardDetail({ id }: { id: string }) {
@@ -186,6 +187,15 @@ export function CardDetail({ id }: { id: string }) {
                         ))}
                       </ul>
                     ) : null}
+                    <CollectionAddCard
+                      cardId={id}
+                      variant={variant.code}
+                      conditions={
+                        variant.conditions?.length
+                          ? variant.conditions
+                          : [{ code: 'NM', label: 'Near Mint' }]
+                      }
+                    />
                   </li>
                 ))}
               </ul>
