@@ -3,6 +3,7 @@ import {
   referencePrice,
   refreshDue,
   sealedReferencePrice,
+  visibleSealedMarket,
 } from '../../src/refresh/reference-price';
 
 describe('reference price', () => {
@@ -34,6 +35,8 @@ describe('reference price', () => {
       basis: 'LOW',
     });
     expect(sealedReferencePrice({ trend: 0.02, avg: null, low: null })).toBeNull();
+    expect(visibleSealedMarket('0.02')).toBeNull();
+    expect(visibleSealedMarket('7.50')).toBe('7.50');
     expect(sealedReferencePrice({ trend: 0.45, avg: 0.6, low: null })).toMatchObject({
       market: '0.45',
     });

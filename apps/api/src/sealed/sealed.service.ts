@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { groupSets, resolveSetCodes } from '../catalog/set-group';
 import { fetchSealedImage } from './sealed-image';
 import { cardmarketProductUrl } from '../catalog/cardmarket-url';
+import { visibleSealedMarket } from '../refresh/reference-price';
 import { defaultSealedLanguage, sealedLanguages, sealedMatchKey } from './sealed-language';
 
 export type SealedQuery = {
@@ -54,7 +55,7 @@ export class SealedService {
         SELECT sp.id
         FROM "SealedProduct" sp
         LEFT JOIN "Set" s ON s.id = sp."setId"
-        LEFT JOIN "SealedPrice" p ON p."sealedProductId" = sp.id AND p.currency = 'EUR'
+        LEFT JOIN "SealedPrice" p ON p."sealedProductId" = sp.id AND p.currency = 'EUR' AND p.market >= 0.10
         WHERE ${filters}
         ORDER BY p.market ${direction} NULLS LAST, sp.name ASC
         LIMIT ${query.pageSize} OFFSET ${skip}
@@ -83,6 +84,7 @@ export class SealedService {
     return {
       items: items.map((item) => {
         const price = item.prices[0];
+        const market = visibleSealedMarket(price ? price.market.toFixed(2) : null);
         return {
           id: item.id,
           name: item.name,
@@ -90,12 +92,12 @@ export class SealedService {
           cardmarketProductId: item.cardmarketProductId,
           imageUrl: `/api/v1/sealed/${item.id}/image`,
           set: item.set,
-          market: price ? price.market.toFixed(2) : null,
-          low: price?.low ? price.low.toFixed(2) : null,
-          currency: price ? 'EUR' : null,
-          priceBasis: price?.priceBasis ?? null,
-          capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
-          source: price ? 'Cardmarket' : null,
+          market,
+          low: market && price?.low ? price.low.toFixed(2) : null,
+          currency: market ? 'EUR' : null,
+          priceBasis: market ? (price?.priceBasis ?? null) : null,
+          capturedOn: market && price ? price.capturedOn.toISOString().slice(0, 10) : null,
+          source: market ? 'Cardmarket' : null,
         };
       }),
       page: query.page,
@@ -132,6 +134,7 @@ export class SealedService {
       throw new NotFoundException('Produit scellé introuvable');
     }
     const price = current.prices[0];
+    const market = visibleSealedMarket(price ? price.market.toFixed(2) : null);
     return {
       id: current.id,
       name: current.name,
@@ -145,9 +148,9 @@ export class SealedService {
         id: entry.id,
         market: entry.market,
       })),
-      market: price ? price.market.toFixed(2) : null,
-      currency: price ? 'EUR' : null,
-      capturedOn: price ? price.capturedOn.toISOString().slice(0, 10) : null,
+      market,
+      currency: market ? 'EUR' : null,
+      capturedOn: market && price ? price.capturedOn.toISOString().slice(0, 10) : null,
       sourceUrl: cardmarketProductUrl(current.cardmarketProductId, {
         language: selected?.language ?? defaultSealedLanguage(current.name, current.set?.language),
       }),
@@ -187,11 +190,12 @@ export class SealedService {
     return {
       sealedId: item.id,
       currency: 'EUR',
-      points: item.priceHistory.map((point) => ({
-        date: point.capturedOn.toISOString().slice(0, 10),
-        amount: point.market.toFixed(2),
-        basis: point.priceBasis,
-      })),
+      points: item.priceHistory.flatMap((point) => {
+        const amount = visibleSealedMarket(point.market.toFixed(2));
+        return amount
+          ? [{ date: point.capturedOn.toISOString().slice(0, 10), amount, basis: point.priceBasis }]
+          : [];
+      }),
     };
   }
 
@@ -303,7 +307,7 @@ export class SealedService {
       if (sealedMatchKey(candidate.name, candidate.category) !== key) {
         continue;
       }
-      const market = candidate.prices[0]?.market.toFixed(2) ?? null;
+      const market = visibleSealedMarket(candidate.prices[0]?.market.toFixed(2) ?? null);
       for (const language of sealedLanguages(candidate.name, candidate.set?.language)) {
         if (!family.has(language) || candidate.id === item.id) {
           family.set(language, { language, id: candidate.id, market });
