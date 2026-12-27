@@ -7,6 +7,7 @@ import { buildApiUrl } from '@/lib/api';
 import { formatMarket, isCatalogCard, type CatalogCard } from '@/lib/catalog';
 import { LANGUAGE_LABELS } from '@/lib/languages';
 import { CardFace } from './card-face';
+import { EbayLinks } from './ebay-links';
 import { AlertCreate } from './alert-create';
 import { CollectionAddCard } from './collection-add';
 import { PriceChart } from './price-chart';
@@ -23,6 +24,7 @@ export function CardDetail({ id }: { id: string }) {
     variant: string;
     points: Array<{ date: string; amount: string }>;
   } | null>(null);
+  const [ebayCondition, setEbayCondition] = useState('NM');
 
   if (snapshot.id !== id) {
     setSnapshot({ id, status: 'loading', card: null });
@@ -157,6 +159,28 @@ export function CardDetail({ id }: { id: string }) {
             {(snapshot.card.languages?.length ?? 0) > 0 ? null : (
               <p className="mt-2 text-slate-600">langue {snapshot.card.set.language}</p>
             )}
+            <label className="mt-4 block text-sm text-slate-700" htmlFor="card-ebay-condition">
+              État pour la recherche eBay
+              <select
+                id="card-ebay-condition"
+                value={ebayCondition}
+                onChange={(event) => setEbayCondition(event.target.value)}
+                className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2"
+              >
+                <option value="NM">Near Mint</option>
+                <option value="EX">Excellent</option>
+                <option value="LP">Light Played</option>
+                <option value="GD">Good</option>
+                <option value="PL">Played</option>
+                <option value="PO">Poor</option>
+                <option value="MT">Mint</option>
+              </select>
+            </label>
+            <EbayLinks
+              query={`${snapshot.card.name} ${snapshot.card.set.name}`}
+              language={snapshot.card.set.language}
+              condition={ebayCondition}
+            />
             <p className="mt-6 text-sm font-medium tracking-wide text-slate-500 uppercase">
               Variantes
             </p>

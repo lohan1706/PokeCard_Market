@@ -64,7 +64,7 @@ Les mots de passe nouveaux sont hachés en Argon2id. Les comptes de démonstrati
 
 Pages : `/register`, `/login`, `/forgot-password`, `/reset-password`, `/dashboard`, `/admin`, `/cards`, `/sealed`, `/collection`, `/alerts`.
 
-Les onglets Meilleures affaires et Tendances sont retirés pour l’instant. Les prix de référence Cardmarket restent visibles sur les fiches. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
+Les onglets Meilleures affaires et Tendances sont retirés pour l’instant. Les prix de référence Cardmarket restent visibles sur les fiches. Les fiches et la collection ouvrent aussi une recherche eBay.fr filtrée par langue et par état le plus proche. L’application n’importe pas les prix eBay. Si `SMTP_HOST` et `SMTP_FROM` sont renseignés, le lien de réinitialisation part par e-mail. Sinon, `PASSWORD_RESET_SHOW_LINK=true` l’affiche dans l’application. La procédure de déploiement est dans `DEPLOY.md`. GitHub Actions lance lint, typecheck et tests.
 
 ## Catalogue
 

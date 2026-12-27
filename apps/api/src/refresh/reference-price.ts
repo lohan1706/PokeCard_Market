@@ -59,6 +59,13 @@ export function sealedReferencePrice(row: GuideRow | undefined): GuidePrice | nu
   return price;
 }
 
+export function visibleSealedMarket(market: string | null | undefined): string | null {
+  if (!market || Number(market) < 0.1) {
+    return null;
+  }
+  return market;
+}
+
 export function guideDay(createdAt: string, now = new Date()): Date {
   const day = createdAt.slice(0, 10);
   const today = now.toISOString().slice(0, 10);

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
 import { LANGUAGE_LABELS } from '@/lib/languages';
 import { AlertCreate } from './alert-create';
+import { EbayLinks } from './ebay-links';
 import { CollectionAddSealed } from './collection-add';
 import { PriceChart } from './price-chart';
 import { SealedFace } from './sealed-face';
@@ -169,6 +170,7 @@ export function SealedDetail({ id }: { id: string }) {
               </a>
             </p>
           ) : null}
+          <EbayLinks query={item.name} language={item.language} sealed />
           <CollectionAddSealed sealedProductId={item.id} />
           <AlertCreate sealedProductId={item.id} />
           {sameWesternPrice && ['fr', 'en', 'it'].includes(item.language) ? (

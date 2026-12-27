@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildApiUrl } from '@/lib/api';
+import { EbayLinks } from './ebay-links';
 import { PriceChart } from './price-chart';
 
 function CollectionThumb({ item }: { item: CollectionItem }) {
@@ -30,6 +31,9 @@ type CollectionItem = {
   kind: 'card' | 'sealed';
   name: string;
   detail: string;
+  language: string | null;
+  condition: string | null;
+  setName: string | null;
   href: string;
   sourceUrl: string | null;
   imageUrl: string | null;
@@ -166,6 +170,16 @@ export function CollectionBrowser() {
                       Voir les offres sur Cardmarket
                     </a>
                   ) : null}
+                  <EbayLinks
+                    query={
+                      item.kind === 'card' && item.setName
+                        ? `${item.name} ${item.setName}`
+                        : item.name
+                    }
+                    language={item.language}
+                    condition={item.condition}
+                    sealed={item.kind === 'sealed'}
+                  />
                   <p className="mt-1 text-xs text-slate-500">
                     Prix de référence
                     {item.referencePrice ? ` · ${item.referencePrice} €` : ' indisponible'}
