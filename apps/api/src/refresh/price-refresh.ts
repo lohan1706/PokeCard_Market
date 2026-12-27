@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client';
-import { guideDay, referencePrice, type GuidePrice } from './reference-price';
+import { guideDay, referencePrice, sealedReferencePrice, type GuidePrice } from './reference-price';
 
 const PRICE_GUIDE_URL =
   'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json';
@@ -160,6 +160,12 @@ export async function refreshCardmarketPrices(
       return price ? [[row.idProduct, price] as const] : [];
     }),
   );
+  const sealedPricesByProduct = new Map(
+    file.priceGuides.flatMap((row) => {
+      const price = sealedReferencePrice(row);
+      return price ? [[row.idProduct, price] as const] : [];
+    }),
+  );
   const provider = await prisma.priceProvider.findUniqueOrThrow({ where: { code: 'CARDMARKET' } });
 
   const variants = await prisma.cardVariant.findMany({
@@ -191,8 +197,14 @@ export async function refreshCardmarketPrices(
   });
   let sealedPrices = 0;
   for (const product of sealed) {
-    const price = prices.get(product.cardmarketProductId);
+    const price = sealedPricesByProduct.get(product.cardmarketProductId);
     if (!price) {
+      const listed = file.priceGuides.some((row) => row.idProduct === product.cardmarketProductId);
+      if (listed) {
+        await prisma.sealedPrice.deleteMany({
+          where: { sealedProductId: product.id, currency: 'EUR' },
+        });
+      }
       continue;
     }
     await writeSealedPrice(prisma, {

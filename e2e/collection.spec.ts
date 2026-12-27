@@ -29,4 +29,13 @@ test('adds a card and a sealed product, then shows the collection value', async 
   await expect(page.getByRole('link', { name: 'Dracaufeu' })).toBeVisible();
   await expect(page.getByRole('link', { name: '30th Celebration Booster' })).toBeVisible();
   await expect(page.getByText(/^\d+\.\d{2} €$/).first()).toBeVisible();
+  const source = page.getByRole('link', { name: 'Voir les offres sur Cardmarket' }).first();
+  await expect(source).toHaveAttribute('href', /language=2/);
+  await page.getByLabel('Prix vérifié').first().fill('18.50');
+  await page.getByRole('button', { name: 'Enregistrer' }).first().click();
+  await expect(page.getByText('Prix vérifié').first()).toBeVisible();
+  await expect(page.getByText('Vérifié le')).toBeVisible();
+  await page.getByLabel('Prix vérifié').first().fill('');
+  await page.getByRole('button', { name: 'Enregistrer' }).first().click();
+  await expect(page.getByText('Prix de référence').first()).toBeVisible();
 });

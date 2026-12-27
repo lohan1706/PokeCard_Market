@@ -15,6 +15,7 @@
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
+    "history:backfill": "tsx src/refresh/run-history-backfill.ts",
     "prebuild": "prisma generate",
     "pretest": "prisma generate",
     "pretypecheck": "prisma generate"

@@ -59,6 +59,7 @@ describe('presentCard', () => {
       },
       variants: [
         {
+          cardmarketProductId: null,
           variant: { code: 'REVERSE', name: 'Reverse' },
           prices: [
             {
@@ -73,6 +74,7 @@ describe('presentCard', () => {
           ],
         },
         {
+          cardmarketProductId: null,
           variant: { code: 'NORMAL', name: 'Normale' },
           prices: [
             {
@@ -118,6 +120,7 @@ describe('presentCard', () => {
       ...shared,
       variants: [
         {
+          cardmarketProductId: null,
           variant: { code: 'NORMAL', name: 'Normale' },
           prices: [
             {
@@ -149,6 +152,7 @@ describe('presentCard', () => {
       ...shared,
       variants: [
         {
+          cardmarketProductId: null,
           variant: { code: 'NORMAL', name: 'Normale' },
           prices: [
             {

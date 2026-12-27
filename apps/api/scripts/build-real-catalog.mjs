@@ -37,23 +37,45 @@ function money(value) {
   return value.toFixed(2);
 }
 
+function trendLooksBroken(trend, avg, low) {
+  const value = Number(trend);
+  if (value >= 0.1) {
+    return false;
+  }
+  if (low && Number(low) >= 1 && value < Number(low) * 0.5) {
+    return true;
+  }
+  if (avg && Number(avg) >= 1 && value < Number(avg) * 0.5) {
+    return true;
+  }
+  return false;
+}
+
 function referencePrice(row) {
   if (!row) {
     return null;
   }
   const trend = money(row.trend);
-  if (trend) {
-    return { market: trend, low: money(row.low), mid: money(row.avg), basis: 'TREND' };
-  }
   const avg = money(row.avg);
-  if (avg) {
-    return { market: avg, low: money(row.low), mid: avg, basis: 'AVG' };
-  }
   const low = money(row.low);
+  if (trend && !trendLooksBroken(trend, avg, low)) {
+    return { market: trend, low, mid: avg, basis: 'TREND' };
+  }
+  if (avg && !(low && Number(avg) < Number(low) * 0.5)) {
+    return { market: avg, low, mid: avg, basis: 'AVG' };
+  }
   if (low) {
-    return { market: low, low, mid: null, basis: 'LOW' };
+    return { market: low, low, mid: avg, basis: 'LOW' };
   }
   return null;
+}
+
+function sealedReferencePrice(row) {
+  const price = referencePrice(row);
+  if (!price || Number(price.market) < 0.1) {
+    return null;
+  }
+  return price;
 }
 
 function localized(block, keys) {
@@ -418,7 +440,7 @@ async function main() {
   const sealed = [];
   for (const product of nonsinglesJson.products) {
     if (!SEALED_CATEGORIES.has(product.categoryName)) continue;
-    const price = referencePrice(prices.get(product.idProduct));
+    const price = sealedReferencePrice(prices.get(product.idProduct));
     sealed.push({
       cardmarketProductId: product.idProduct,
       name: String(product.name).slice(0, 200),

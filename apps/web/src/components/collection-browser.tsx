@@ -31,9 +31,14 @@ type CollectionItem = {
   name: string;
   detail: string;
   href: string;
+  sourceUrl: string | null;
   imageUrl: string | null;
   quantity: number;
+  referencePrice: string | null;
   unitPrice: string | null;
+  verifiedPrice: string | null;
+  verifiedOn: string | null;
+  priceKind: 'verified' | 'reference';
   lineValue: string | null;
   changePercent: string | null;
 };
@@ -121,7 +126,7 @@ export function CollectionBrowser() {
       ) : null}
 
       <p className="mt-8 text-sm font-medium tracking-wide text-slate-500 uppercase">
-        Évolution de la valeur
+        Évolution du prix de référence
       </p>
       <PriceChart points={data.history} />
 
@@ -151,6 +156,65 @@ export function CollectionBrowser() {
                     {item.name}
                   </Link>
                   <p className="text-sm text-slate-500">{item.detail}</p>
+                  {item.sourceUrl ? (
+                    <a
+                      href={item.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium text-sky-800 hover:underline"
+                    >
+                      Voir les offres sur Cardmarket
+                    </a>
+                  ) : null}
+                  <p className="mt-1 text-xs text-slate-500">
+                    Prix de référence
+                    {item.referencePrice ? ` · ${item.referencePrice} €` : ' indisponible'}
+                    {' · '}
+                    toutes langues, tous états
+                  </p>
+                  <form
+                    className="mt-2 flex flex-wrap items-end gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      const raw = new FormData(form).get('verifiedPrice');
+                      const value = typeof raw === 'string' ? raw.trim().replace(',', '.') : '';
+                      const verifiedPrice = value === '' ? null : Number(value);
+                      if (
+                        verifiedPrice !== null &&
+                        (!Number.isFinite(verifiedPrice) || verifiedPrice < 0.01)
+                      ) {
+                        return;
+                      }
+                      void fetch(buildApiUrl(`/collection/items/${item.id}`), {
+                        method: 'PATCH',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ verifiedPrice }),
+                      }).then(() => load());
+                    }}
+                  >
+                    <label className="text-sm text-slate-600">
+                      Prix vérifié
+                      <input
+                        name="verifiedPrice"
+                        type="text"
+                        inputMode="decimal"
+                        defaultValue={item.verifiedPrice ?? ''}
+                        placeholder="ex. 18.50"
+                        className="ml-2 w-24 rounded-md border border-slate-300 px-2 py-1"
+                      />
+                    </label>
+                    <button type="submit" className="text-sm font-medium text-sky-800">
+                      Enregistrer
+                    </button>
+                  </form>
+                  {item.verifiedOn ? (
+                    <p className="mt-1 text-xs text-slate-500">Vérifié le {item.verifiedOn}</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-slate-500">
+                      Ouvrez Cardmarket, filtrez la langue et l’état, puis notez le prix vu.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -181,6 +245,9 @@ export function CollectionBrowser() {
                 </label>
                 <p className="text-right font-medium">
                   {item.lineValue ? `${item.lineValue} €` : 'Prix indisponible'}
+                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                    {item.priceKind === 'verified' ? 'Prix vérifié' : 'Prix de référence'}
+                  </span>
                   <span className="mt-1 block text-xs font-normal">
                     <ChangeMark percent={item.changePercent} />
                   </span>

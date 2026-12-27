@@ -321,6 +321,8 @@ model CollectionItem {
   acquiredPrice    Decimal?  @db.Decimal(12, 2)
   acquiredCurrency String?   @db.Char(3)
   acquiredAt       DateTime? @db.Date
+  verifiedPrice    Decimal?  @db.Decimal(12, 2)
+  verifiedOn       DateTime? @db.Date
   notes            String?   @db.VarChar(500)
   createdAt        DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime  @updatedAt @db.Timestamptz(6)

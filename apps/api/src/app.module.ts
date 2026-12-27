@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CollectionModule } from './collection/collection.module';
 import { parseEnv } from './config/env.schema';
+import { DealsModule } from './deals/deals.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthModule } from './health/health.module';
 import { IngestionModule } from './ingestion/ingestion.module';
@@ -31,6 +32,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IngestionModule,
     SealedModule,
     TrendsModule,
+    DealsModule,
   ],
 })
 export class AppModule {}

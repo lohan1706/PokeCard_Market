@@ -15,6 +15,7 @@ export type CatalogVariant = {
   currency: string | null;
   capturedOn: string | null;
   source: string | null;
+  sourceUrl: string | null;
   priceBasis: string | null;
   conditions: Array<{ code: string; label: string; amount: string }>;
 };
