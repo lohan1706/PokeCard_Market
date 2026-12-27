@@ -31,6 +31,10 @@ test('adds a card and a sealed product, then shows the collection value', async 
   await expect(page.getByText(/^\d+\.\d{2} €$/).first()).toBeVisible();
   const source = page.getByRole('link', { name: 'Voir les offres sur Cardmarket' }).first();
   await expect(source).toHaveAttribute('href', /language=2/);
+  const auction = page.getByRole('link', { name: 'Voir les enchères eBay' }).first();
+  await expect(auction).toHaveAttribute('href', /ebay\.fr\/sch\/i\.html/);
+  await expect(auction).toHaveAttribute('href', /LH_Auction=1/);
+  await expect(auction).toHaveAttribute('href', /Near\+Mint|neuf/);
   await page.getByLabel('Prix vérifié').first().fill('18.50');
   await page.getByRole('button', { name: 'Enregistrer' }).first().click();
   await expect(page.getByText('Prix vérifié').first()).toBeVisible();

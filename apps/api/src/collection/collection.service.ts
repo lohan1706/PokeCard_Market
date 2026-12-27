@@ -275,6 +275,9 @@ export class CollectionService {
         kind: 'card' as const,
         name: item.cardVariant.card.name,
         detail: `${item.cardVariant.card.set.name} · ${item.cardVariant.variant.name} · ${item.condition?.code ?? ''}`,
+        language: item.cardVariant.card.set.language,
+        condition: item.condition?.code ?? null,
+        setName: item.cardVariant.card.set.name,
         href: `/cards/${item.cardVariant.card.id}`,
         sourceUrl: cardmarketProductUrl(item.cardVariant.cardmarketProductId, {
           language: item.cardVariant.card.set.language,
@@ -311,6 +314,9 @@ export class CollectionService {
       detail: product?.set
         ? `${product.category} · ${product.set.name}`
         : (product?.category ?? ''),
+      language: product ? defaultSealedLanguage(product.name, product.set?.language) : null,
+      condition: null,
+      setName: product?.set?.name ?? null,
       href: product ? `/sealed/${product.id}` : '/sealed',
       sourceUrl: cardmarketProductUrl(product?.cardmarketProductId, {
         language: product ? defaultSealedLanguage(product.name, product.set?.language) : null,
