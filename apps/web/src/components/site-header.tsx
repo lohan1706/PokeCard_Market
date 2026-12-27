@@ -5,8 +5,6 @@ const LINKS = [
   { href: '/sealed', label: 'Produits scellés' },
   { href: '/collection', label: 'Collection' },
   { href: '/alerts', label: 'Alertes' },
-  { href: '/deals', label: 'Meilleures affaires' },
-  { href: '/trends', label: 'Tendances' },
 ];
 
 export function SiteHeader() {
