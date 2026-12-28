@@ -51,7 +51,10 @@ export function RegisterForm() {
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="mt-8 space-y-4">
       {error ? (
-        <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200"
+        >
           {error}
         </p>
       ) : null}
@@ -69,13 +72,7 @@ export function RegisterForm() {
       </label>
       <label className="block text-sm font-medium text-zinc-300">
         E-mail
-        <input
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className="field"
-        />
+        <input name="email" type="email" autoComplete="email" required className="field" />
       </label>
       <label className="block text-sm font-medium text-zinc-300">
         Mot de passe
@@ -88,11 +85,7 @@ export function RegisterForm() {
           className="field"
         />
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full btn disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="w-full btn disabled:opacity-60">
         Créer le compte
       </button>
     </form>

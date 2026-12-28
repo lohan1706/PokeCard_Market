@@ -36,9 +36,7 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16">
-      <p className="eyebrow">
-        Rôle administrateur
-      </p>
+      <p className="eyebrow">Rôle administrateur</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Administration</h1>
       {summary === 'forbidden' ? (
         <p role="alert" className="mt-4 text-lg text-rose-300">

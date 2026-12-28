@@ -234,10 +234,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
           </select>
         </div>
         <div className="flex items-end">
-          <button
-            type="submit"
-            className="w-full btn"
-          >
+          <button type="submit" className="w-full btn">
             Rechercher
           </button>
         </div>
@@ -249,7 +246,10 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         </p>
       ) : null}
       {view === 'error' ? (
-        <div role="alert" className="mt-10 rounded-md border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-rose-200">
+        <div
+          role="alert"
+          className="mt-10 rounded-md border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-rose-200"
+        >
           <p>Le catalogue est indisponible.</p>
           <button
             type="button"

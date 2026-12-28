@@ -13,8 +13,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(1200px 500px at 50% -120px, rgb(169 200 255 / 0.12), transparent 60%),
-    var(--bg);
+    radial-gradient(1200px 500px at 50% -120px, rgb(169 200 255 / 0.12), transparent 60%), var(--bg);
   color: var(--text);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }

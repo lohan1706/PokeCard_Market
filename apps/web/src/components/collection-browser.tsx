@@ -107,28 +107,28 @@ export function CollectionBrowser() {
   return (
     <div className="mt-8">
       <div className="panel p-6">
-      <p className="eyebrow">Valeur</p>
-      <p className="gradient-text mt-3 text-5xl font-semibold tracking-tight">{data.value} €</p>
-      <p className="mt-2 text-lg">
-        {data.changePercent ? (
-          <>
-            <ChangeMark percent={data.changePercent} />
-            {data.changeAmount ? (
-              <span className="ml-2 text-zinc-400">
-                {Number(data.changeAmount) > 0 ? '+' : ''}
-                {data.changeAmount} €
-              </span>
-            ) : null}
-          </>
-        ) : (
-          <span className="text-base text-zinc-400">
-            La variation apparaîtra après la prochaine mise à jour des prix.
-          </span>
-        )}
-      </p>
-      {data.valuedOn ? (
-        <p className="mt-1 text-sm text-zinc-500">Prix du {data.valuedOn}</p>
-      ) : null}
+        <p className="eyebrow">Valeur</p>
+        <p className="gradient-text mt-3 text-5xl font-semibold tracking-tight">{data.value} €</p>
+        <p className="mt-2 text-lg">
+          {data.changePercent ? (
+            <>
+              <ChangeMark percent={data.changePercent} />
+              {data.changeAmount ? (
+                <span className="ml-2 text-zinc-400">
+                  {Number(data.changeAmount) > 0 ? '+' : ''}
+                  {data.changeAmount} €
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <span className="text-base text-zinc-400">
+              La variation apparaîtra après la prochaine mise à jour des prix.
+            </span>
+          )}
+        </p>
+        {data.valuedOn ? (
+          <p className="mt-1 text-sm text-zinc-500">Prix du {data.valuedOn}</p>
+        ) : null}
       </div>
 
       <p className="mt-8 text-sm font-medium tracking-wide text-zinc-500 uppercase">

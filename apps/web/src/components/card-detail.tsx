@@ -113,7 +113,9 @@ export function CardDetail({ id }: { id: string }) {
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-[18rem_1fr]">
           <CardFace card={snapshot.card} linked={false} />
           <section>
-            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{snapshot.card.name}</h1>
+            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+              {snapshot.card.name}
+            </h1>
             <p className="mt-3 text-lg text-zinc-400">
               {snapshot.card.set.name} · n° {snapshot.card.number} ·{' '}
               {snapshot.card.rarity ?? 'Rareté inconnue'}

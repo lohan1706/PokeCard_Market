@@ -22,23 +22,14 @@ export default async function DashboardPage() {
       </p>
       <div className="mt-8 flex items-center gap-3">
         {user.role === 'ADMIN' ? (
-          <Link
-            href="/admin"
-            className="btn text-sm"
-          >
+          <Link href="/admin" className="btn text-sm">
             Administration
           </Link>
         ) : null}
-        <Link
-          href="/collection"
-          className="btn-ghost text-sm"
-        >
+        <Link href="/collection" className="btn-ghost text-sm">
           Collection
         </Link>
-        <Link
-          href="/alerts"
-          className="btn-ghost text-sm"
-        >
+        <Link href="/alerts" className="btn-ghost text-sm">
           Alertes
         </Link>
         <LogoutButton />

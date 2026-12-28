@@ -74,10 +74,7 @@ export function CollectionAddCard({
           className="field w-20"
         />
       </label>
-      <button
-        type="submit"
-        className="btn px-3 py-1.5 text-sm"
-      >
+      <button type="submit" className="btn px-3 py-1.5 text-sm">
         Ajouter à la collection
       </button>
       {needsLogin ? (
@@ -133,10 +130,7 @@ export function CollectionAddSealed({ sealedProductId }: { sealedProductId: stri
           className="field w-20"
         />
       </label>
-      <button
-        type="submit"
-        className="btn px-3 py-1.5 text-sm"
-      >
+      <button type="submit" className="btn px-3 py-1.5 text-sm">
         Ajouter à la collection
       </button>
       {needsLogin ? (

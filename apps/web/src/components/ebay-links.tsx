@@ -16,21 +16,11 @@ export function EbayLinks({
   const detail = sealed ? 'produit neuf' : ebayConditionLabel(condition);
   return (
     <p className="mt-2 text-sm text-zinc-400">
-      <a
-        href={auction}
-        target="_blank"
-        rel="noreferrer"
-        className="link"
-      >
+      <a href={auction} target="_blank" rel="noreferrer" className="link">
         Voir les enchères eBay
       </a>
       {' · '}
-      <a
-        href={sold}
-        target="_blank"
-        rel="noreferrer"
-        className="link"
-      >
+      <a href={sold} target="_blank" rel="noreferrer" className="link">
         Voir les ventes eBay terminées
       </a>
       <span className="mt-1 block text-xs text-zinc-500">

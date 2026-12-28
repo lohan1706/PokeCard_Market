@@ -198,12 +198,7 @@ export function SealedBrowser() {
       >
         <label className="text-sm text-zinc-300">
           Nom
-          <input
-            name="name"
-            defaultValue={name}
-            className="field"
-            placeholder="ETB, booster…"
-          />
+          <input name="name" defaultValue={name} className="field" placeholder="ETB, booster…" />
         </label>
         <label className="text-sm text-zinc-300">
           Catégorie
@@ -348,29 +343,29 @@ export function SealedBrowser() {
                   aria-label={item.name}
                   className="panel flex h-full flex-col p-4 transition hover:border-white/20"
                 >
-                <div className="flex h-40 items-center justify-center rounded-2xl bg-[#0b0b10]">
-                  <SealedFace
-                    name={item.name}
-                    category={categoryLabel(item.category)}
-                    imageUrl={item.imageUrl}
-                    tile
-                  />
-                </div>
-                <span className="mt-4 text-lg font-semibold tracking-tight text-white">
-                  {item.name}
-                </span>
-                <p className="mt-1 text-sm text-zinc-500">
-                  {categoryLabel(item.category)}
-                  {item.set ? ` · ${item.set.name}` : ''}
-                </p>
-                <p className="mt-auto pt-4 text-xl font-semibold tracking-tight">
-                  {item.market ? `${item.market} €` : 'Prix indisponible'}
-                  {item.capturedOn ? (
-                    <span className="mt-1 block text-xs font-normal text-zinc-500">
-                      {basisLabel(item.priceBasis)} · {item.capturedOn}
-                    </span>
-                  ) : null}
-                </p>
+                  <div className="flex h-40 items-center justify-center rounded-2xl bg-[#0b0b10]">
+                    <SealedFace
+                      name={item.name}
+                      category={categoryLabel(item.category)}
+                      imageUrl={item.imageUrl}
+                      tile
+                    />
+                  </div>
+                  <span className="mt-4 text-lg font-semibold tracking-tight text-white">
+                    {item.name}
+                  </span>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    {categoryLabel(item.category)}
+                    {item.set ? ` · ${item.set.name}` : ''}
+                  </p>
+                  <p className="mt-auto pt-4 text-xl font-semibold tracking-tight">
+                    {item.market ? `${item.market} €` : 'Prix indisponible'}
+                    {item.capturedOn ? (
+                      <span className="mt-1 block text-xs font-normal text-zinc-500">
+                        {basisLabel(item.priceBasis)} · {item.capturedOn}
+                      </span>
+                    ) : null}
+                  </p>
                 </Link>
               </li>
             ))}

@@ -160,12 +160,7 @@ export function SealedDetail({ id }: { id: string }) {
           </p>
           {item.sourceUrl ? (
             <p className="mt-2 text-sm">
-              <a
-                href={item.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="link"
-              >
+              <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="link">
                 Voir les offres sur Cardmarket
               </a>
             </p>

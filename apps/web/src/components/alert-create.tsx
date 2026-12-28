@@ -71,10 +71,7 @@ export function AlertCreate({
           className="field w-28"
         />
       </label>
-      <button
-        type="submit"
-        className="btn-ghost px-3 py-1.5 text-sm"
-      >
+      <button type="submit" className="btn-ghost px-3 py-1.5 text-sm">
         Créer l’alerte
       </button>
       {message ? <p className="text-sm text-zinc-400">{message}</p> : null}
