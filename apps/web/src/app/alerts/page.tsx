@@ -12,9 +12,9 @@ export default async function AlertsPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-6 py-12">
-      <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Compte</p>
+      <p className="eyebrow">Compte</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Alertes</h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
+      <p className="mt-3 max-w-2xl text-zinc-400">
         Une alerte se déclenche quand le prix de référence Cardmarket passe sous le seuil, ou
         au-dessus. La notification reste dans ce compte.
       </p>

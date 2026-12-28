@@ -49,12 +49,12 @@ export function CollectionAddCard({
         });
       }}
     >
-      <label className="text-sm text-slate-700">
+      <label className="text-sm text-zinc-300">
         État
         <select
           value={condition}
           onChange={(event) => setCondition(event.target.value)}
-          className="mt-1 block rounded-md border border-slate-300 bg-white px-2 py-1.5"
+          className="field"
         >
           {conditions.map((item) => (
             <option key={item.code} value={item.code}>
@@ -63,7 +63,7 @@ export function CollectionAddCard({
           ))}
         </select>
       </label>
-      <label className="text-sm text-slate-700">
+      <label className="text-sm text-zinc-300">
         Quantité
         <input
           type="number"
@@ -71,21 +71,18 @@ export function CollectionAddCard({
           max={9999}
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
-          className="mt-1 block w-20 rounded-md border border-slate-300 px-2 py-1.5"
+          className="field w-20"
         />
       </label>
-      <button
-        type="submit"
-        className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800"
-      >
+      <button type="submit" className="btn px-3 py-1.5 text-sm">
         Ajouter à la collection
       </button>
       {needsLogin ? (
-        <Link href="/login?next=/collection" className="text-sm font-medium text-sky-800">
+        <Link href="/login?next=/collection" className="text-sm link">
           Connectez-vous pour ajouter
         </Link>
       ) : null}
-      {message ? <p className="text-sm text-slate-600">{message}</p> : null}
+      {message ? <p className="text-sm text-zinc-400">{message}</p> : null}
     </form>
   );
 }
@@ -122,7 +119,7 @@ export function CollectionAddSealed({ sealedProductId }: { sealedProductId: stri
         });
       }}
     >
-      <label className="text-sm text-slate-700">
+      <label className="text-sm text-zinc-300">
         Quantité
         <input
           type="number"
@@ -130,21 +127,18 @@ export function CollectionAddSealed({ sealedProductId }: { sealedProductId: stri
           max={9999}
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
-          className="mt-1 block w-20 rounded-md border border-slate-300 px-2 py-1.5"
+          className="field w-20"
         />
       </label>
-      <button
-        type="submit"
-        className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800"
-      >
+      <button type="submit" className="btn px-3 py-1.5 text-sm">
         Ajouter à la collection
       </button>
       {needsLogin ? (
-        <Link href="/login?next=/collection" className="text-sm font-medium text-sky-800">
+        <Link href="/login?next=/collection" className="text-sm link">
           Connectez-vous pour ajouter
         </Link>
       ) : null}
-      {message ? <p className="text-sm text-slate-600">{message}</p> : null}
+      {message ? <p className="text-sm text-zinc-400">{message}</p> : null}
     </form>
   );
 }

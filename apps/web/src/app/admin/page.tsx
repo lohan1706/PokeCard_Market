@@ -36,24 +36,22 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16">
-      <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">
-        Rôle administrateur
-      </p>
+      <p className="eyebrow">Rôle administrateur</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Administration</h1>
       {summary === 'forbidden' ? (
-        <p role="alert" className="mt-4 text-lg text-rose-800">
+        <p role="alert" className="mt-4 text-lg text-rose-300">
           Accès refusé
         </p>
       ) : null}
       {summary === 'error' ? (
-        <p role="alert" className="mt-4 text-lg text-rose-800">
+        <p role="alert" className="mt-4 text-lg text-rose-300">
           Le résumé d’administration est indisponible.
         </p>
       ) : null}
       {summary !== 'forbidden' && summary !== 'error' ? (
-        <p className="mt-4 text-lg text-slate-700">{summary.users} comptes</p>
+        <p className="mt-4 text-lg text-zinc-300">{summary.users} comptes</p>
       ) : null}
-      <Link href="/dashboard" className="mt-8 text-sm font-medium text-sky-800">
+      <Link href="/dashboard" className="mt-8 text-sm link">
         Retour au tableau de bord
       </Link>
     </main>
