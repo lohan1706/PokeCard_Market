@@ -155,7 +155,7 @@ export function SearchSelect({
         }
       }}
     >
-      <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
+      <label htmlFor={inputId} className="text-sm font-medium text-zinc-300">
         {label}
       </label>
       <input
@@ -201,18 +201,18 @@ export function SearchSelect({
             setOpen(false);
           }
         }}
-        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+        className="field"
       />
       {open ? (
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-2xl border border-white/10 bg-[#121218] shadow-2xl"
         >
           <li>
             <button
               type="button"
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
+              className="block w-full px-3 py-2 text-left text-sm hover:bg-white/5"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose('')}
             >
@@ -225,8 +225,8 @@ export function SearchSelect({
                 type="button"
                 role="option"
                 aria-selected={option.value === value}
-                className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                  index === activeIndex ? 'bg-slate-50' : ''
+                className={`block w-full px-3 py-2 text-left text-sm hover:bg-white/5 ${
+                  index === activeIndex ? 'bg-white/5' : ''
                 }`}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option.value)}
@@ -236,7 +236,7 @@ export function SearchSelect({
             </li>
           ))}
           {matches.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-slate-500">Aucun résultat proche</li>
+            <li className="px-3 py-2 text-sm text-zinc-500">Aucun résultat proche</li>
           ) : null}
         </ul>
       ) : null}

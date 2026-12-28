@@ -6,7 +6,7 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-6 py-12">
-      <p className="text-sm font-medium tracking-wide text-sky-700 uppercase">Carte</p>
+      <p className="eyebrow">Carte</p>
       <CardDetail id={id} />
     </main>
   );

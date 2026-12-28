@@ -20,7 +20,7 @@ function CollectionThumb({ item }: { item: CollectionItem }) {
     <img
       src={image}
       alt=""
-      className="h-16 w-16 rounded-lg bg-slate-50 object-contain"
+      className="h-16 w-16 rounded-lg bg-white/5 object-contain"
       onError={() => setFailed((current) => [...current, image])}
     />
   );
@@ -63,12 +63,12 @@ function ChangeMark({ percent }: { percent: string | null }) {
   }
   const value = Number(percent);
   if (value > 0) {
-    return <span className="font-medium text-emerald-700">↑ {percent} %</span>;
+    return <span className="font-medium text-emerald-300">↑ {percent} %</span>;
   }
   if (value < 0) {
     return <span className="font-medium text-rose-700">↓ {percent.replace('-', '')} %</span>;
   }
-  return <span className="font-medium text-slate-600">0,00 %</span>;
+  return <span className="font-medium text-zinc-400">0,00 %</span>;
 }
 
 export function CollectionBrowser() {
@@ -91,14 +91,14 @@ export function CollectionBrowser() {
 
   if (status === 'loading') {
     return (
-      <p role="status" className="mt-8 text-slate-600">
+      <p role="status" className="mt-8 text-zinc-400">
         Chargement de la collection
       </p>
     );
   }
   if (status === 'error' || !data) {
     return (
-      <p role="alert" className="mt-8 text-rose-800">
+      <p role="alert" className="mt-8 text-rose-300">
         La collection est indisponible.
       </p>
     );
@@ -106,48 +106,50 @@ export function CollectionBrowser() {
 
   return (
     <div className="mt-8">
-      <p className="text-sm font-medium tracking-wide text-slate-500 uppercase">Valeur</p>
-      <p className="mt-2 text-4xl font-semibold">{data.value} €</p>
+      <div className="panel p-6">
+      <p className="eyebrow">Valeur</p>
+      <p className="gradient-text mt-3 text-5xl font-semibold tracking-tight">{data.value} €</p>
       <p className="mt-2 text-lg">
         {data.changePercent ? (
           <>
             <ChangeMark percent={data.changePercent} />
             {data.changeAmount ? (
-              <span className="ml-2 text-slate-600">
+              <span className="ml-2 text-zinc-400">
                 {Number(data.changeAmount) > 0 ? '+' : ''}
                 {data.changeAmount} €
               </span>
             ) : null}
           </>
         ) : (
-          <span className="text-base text-slate-600">
+          <span className="text-base text-zinc-400">
             La variation apparaîtra après la prochaine mise à jour des prix.
           </span>
         )}
       </p>
       {data.valuedOn ? (
-        <p className="mt-1 text-sm text-slate-500">Prix du {data.valuedOn}</p>
+        <p className="mt-1 text-sm text-zinc-500">Prix du {data.valuedOn}</p>
       ) : null}
+      </div>
 
-      <p className="mt-8 text-sm font-medium tracking-wide text-slate-500 uppercase">
+      <p className="mt-8 text-sm font-medium tracking-wide text-zinc-500 uppercase">
         Évolution du prix de référence
       </p>
       <PriceChart points={data.history} />
 
       {data.items.length === 0 ? (
-        <p className="mt-8 text-slate-600">
+        <p className="mt-8 text-zinc-400">
           Votre collection est vide.{' '}
-          <Link href="/cards" className="font-medium text-sky-800">
+          <Link href="/cards" className="link">
             Ajoutez une carte
           </Link>{' '}
           ou{' '}
-          <Link href="/sealed" className="font-medium text-sky-800">
+          <Link href="/sealed" className="link">
             un produit scellé
           </Link>
           .
         </p>
       ) : (
-        <ul className="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200">
+        <ul className="mt-6 panel divide-y divide-white/10 overflow-hidden">
           {data.items.map((item) => (
             <li
               key={item.id}
@@ -156,16 +158,16 @@ export function CollectionBrowser() {
               <div className="flex items-center gap-4">
                 <CollectionThumb item={item} />
                 <div>
-                  <Link href={item.href} className="font-medium text-sky-800 hover:underline">
+                  <Link href={item.href} className="link">
                     {item.name}
                   </Link>
-                  <p className="text-sm text-slate-500">{item.detail}</p>
+                  <p className="text-sm text-zinc-500">{item.detail}</p>
                   {item.sourceUrl ? (
                     <a
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-sm font-medium text-sky-800 hover:underline"
+                      className="text-sm link"
                     >
                       Voir les offres sur Cardmarket
                     </a>
@@ -180,7 +182,7 @@ export function CollectionBrowser() {
                     condition={item.condition}
                     sealed={item.kind === 'sealed'}
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-zinc-500">
                     Prix de référence
                     {item.referencePrice ? ` · ${item.referencePrice} €` : ' indisponible'}
                     {' · '}
@@ -207,7 +209,7 @@ export function CollectionBrowser() {
                       }).then(() => load());
                     }}
                   >
-                    <label className="text-sm text-slate-600">
+                    <label className="text-sm text-zinc-400">
                       Prix vérifié
                       <input
                         name="verifiedPrice"
@@ -215,31 +217,31 @@ export function CollectionBrowser() {
                         inputMode="decimal"
                         defaultValue={item.verifiedPrice ?? ''}
                         placeholder="ex. 18.50"
-                        className="ml-2 w-24 rounded-md border border-slate-300 px-2 py-1"
+                        className="field ml-2 w-24"
                       />
                     </label>
-                    <button type="submit" className="text-sm font-medium text-sky-800">
+                    <button type="submit" className="text-sm link">
                       Enregistrer
                     </button>
                   </form>
                   {item.verifiedOn ? (
-                    <p className="mt-1 text-xs text-slate-500">Vérifié le {item.verifiedOn}</p>
+                    <p className="mt-1 text-xs text-zinc-500">Vérifié le {item.verifiedOn}</p>
                   ) : (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-zinc-500">
                       Ouvrez Cardmarket, filtrez la langue et l’état, puis notez le prix vu.
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <label className="text-sm text-slate-600">
+                <label className="text-sm text-zinc-400">
                   Qté
                   <input
                     type="number"
                     min={1}
                     max={9999}
                     defaultValue={item.quantity}
-                    className="ml-2 w-16 rounded-md border border-slate-300 px-2 py-1"
+                    className="field ml-2 w-16"
                     onBlur={(event) => {
                       const quantity = Number(event.target.value);
                       if (
@@ -259,7 +261,7 @@ export function CollectionBrowser() {
                 </label>
                 <p className="text-right font-medium">
                   {item.lineValue ? `${item.lineValue} €` : 'Prix indisponible'}
-                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                  <span className="mt-1 block text-xs font-normal text-zinc-500">
                     {item.priceKind === 'verified' ? 'Prix vérifié' : 'Prix de référence'}
                   </span>
                   <span className="mt-1 block text-xs font-normal">
@@ -268,7 +270,7 @@ export function CollectionBrowser() {
                 </p>
                 <button
                   type="button"
-                  className="text-sm font-medium text-rose-800"
+                  className="text-sm font-medium text-rose-300"
                   onClick={() => {
                     void fetch(buildApiUrl(`/collection/items/${item.id}`), {
                       method: 'DELETE',

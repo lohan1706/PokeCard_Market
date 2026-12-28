@@ -87,25 +87,25 @@ export function SealedDetail({ id }: { id: string }) {
   return (
     <div className="mt-6">
       <div className="flex flex-wrap gap-4">
-        <Link href="/sealed" className="text-sm font-medium text-sky-800">
+        <Link href="/sealed" className="text-sm link">
           Retour aux produits scellés
         </Link>
-        <Link href="/cards" className="text-sm font-medium text-sky-800">
+        <Link href="/cards" className="text-sm link">
           Catalogue des cartes
         </Link>
       </div>
       {status === 'loading' ? (
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-zinc-400">
           Chargement du produit
         </p>
       ) : null}
       {status === 'error' ? (
-        <p role="alert" className="mt-6 text-rose-800">
+        <p role="alert" className="mt-6 text-rose-300">
           Le produit scellé est indisponible.
         </p>
       ) : null}
       {status === 'missing' ? (
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-zinc-400">
           Ce produit est introuvable.
         </p>
       ) : null}
@@ -115,13 +115,13 @@ export function SealedDetail({ id }: { id: string }) {
             <SealedFace name={item.name} category={item.category} imageUrl={item.imageUrl} large />
             <div>
               <h1 className="text-4xl font-semibold tracking-tight">{item.name}</h1>
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-zinc-400">
                 {item.category}
                 {item.set ? ` · ${item.set.name}` : ''}
               </p>
               {item.languages.length > 0 ? (
                 <label
-                  className="mt-4 block text-sm text-slate-700"
+                  className="mt-4 block text-sm text-zinc-300"
                   htmlFor="sealed-detail-language"
                 >
                   Langue
@@ -139,7 +139,7 @@ export function SealedDetail({ id }: { id: string }) {
                         `/sealed/${next.id}?language=${encodeURIComponent(next.language)}`,
                       );
                     }}
-                    className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2"
+                    className="field"
                   >
                     {item.languages.map((entry) => (
                       <option key={entry.language} value={entry.language}>
@@ -155,7 +155,7 @@ export function SealedDetail({ id }: { id: string }) {
           <p className="mt-4 text-2xl font-semibold">
             {item.market ? `${item.market} €` : 'Prix indisponible'}
           </p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-zinc-400">
             Prix de référence Cardmarket, toutes langues et tous états
           </p>
           {item.sourceUrl ? (
@@ -164,7 +164,7 @@ export function SealedDetail({ id }: { id: string }) {
                 href={item.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-sky-800 hover:underline"
+                className="link"
               >
                 Voir les offres sur Cardmarket
               </a>
@@ -174,12 +174,12 @@ export function SealedDetail({ id }: { id: string }) {
           <CollectionAddSealed sealedProductId={item.id} />
           <AlertCreate sealedProductId={item.id} />
           {sameWesternPrice && ['fr', 'en', 'it'].includes(item.language) ? (
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-zinc-400">
               Le guide Cardmarket donne un seul prix pour les versions française, anglaise et
               italienne de ce produit.
             </p>
           ) : null}
-          <p className="mt-8 text-sm font-medium tracking-wide text-slate-500 uppercase">
+          <p className="mt-8 text-sm font-medium tracking-wide text-zinc-500 uppercase">
             Historique du prix
           </p>
           <PriceChart points={points ?? []} />

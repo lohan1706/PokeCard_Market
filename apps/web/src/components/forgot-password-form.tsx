@@ -37,32 +37,32 @@ export function ForgotPasswordForm() {
 
   return (
     <form className="mt-6 grid gap-4" onSubmit={(event) => void onSubmit(event)}>
-      <label className="text-sm text-slate-700">
+      <label className="text-sm text-zinc-300">
         E-mail
         <input
           name="email"
           type="email"
           required
-          className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+          className="field"
         />
       </label>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+        className="btn text-sm disabled:opacity-60"
       >
         Créer le lien
       </button>
       {error ? (
-        <p role="alert" className="text-sm text-rose-800">
+        <p role="alert" className="text-sm text-rose-300">
           {error}
         </p>
       ) : null}
-      {message ? <p className="text-sm text-slate-700">{message}</p> : null}
+      {message ? <p className="text-sm text-zinc-300">{message}</p> : null}
       {resetPath ? (
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-zinc-300">
           Aucun e-mail n’est configuré sur cette installation.{' '}
-          <Link href={resetPath} className="font-medium text-sky-800 hover:underline">
+          <Link href={resetPath} className="link">
             Ouvrir le lien de réinitialisation
           </Link>
         </p>

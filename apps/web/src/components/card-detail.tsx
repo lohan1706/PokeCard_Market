@@ -91,39 +91,39 @@ export function CardDetail({ id }: { id: string }) {
 
   return (
     <div className="mt-8">
-      <Link href="/cards" className="text-sm font-medium text-sky-800">
+      <Link href="/cards" className="text-sm link">
         Retour au catalogue
       </Link>
       {snapshot.status === 'loading' ? (
-        <p role="status" className="mt-8 text-slate-600">
+        <p role="status" className="mt-8 text-zinc-400">
           Chargement de la carte
         </p>
       ) : null}
       {snapshot.status === 'error' ? (
-        <p role="alert" className="mt-8 text-rose-800">
+        <p role="alert" className="mt-8 text-rose-300">
           Le détail de la carte est indisponible.
         </p>
       ) : null}
       {snapshot.status === 'missing' ? (
-        <p role="status" className="mt-8 text-slate-600">
+        <p role="status" className="mt-8 text-zinc-400">
           Cette carte est introuvable.
         </p>
       ) : null}
       {snapshot.status === 'ready' && snapshot.card ? (
-        <div className="mt-6 grid gap-8 lg:grid-cols-[18rem_1fr]">
+        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[18rem_1fr]">
           <CardFace card={snapshot.card} linked={false} />
           <section>
-            <h1 className="text-4xl font-semibold tracking-tight">{snapshot.card.name}</h1>
-            <p className="mt-3 text-lg text-slate-600">
+            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{snapshot.card.name}</h1>
+            <p className="mt-3 text-lg text-zinc-400">
               {snapshot.card.set.name} · n° {snapshot.card.number} ·{' '}
               {snapshot.card.rarity ?? 'Rareté inconnue'}
             </p>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-zinc-400">
               {snapshot.card.supertype ?? 'Carte'}
               {snapshot.card.subtypes.length > 0 ? ` · ${snapshot.card.subtypes.join(', ')}` : ''}
             </p>
             {(snapshot.card.languages?.length ?? 0) > 0 ? (
-              <label className="mt-4 block text-sm text-slate-700" htmlFor="card-detail-language">
+              <label className="mt-4 block text-sm text-zinc-300" htmlFor="card-detail-language">
                 Langue
                 <select
                   id="card-detail-language"
@@ -136,7 +136,7 @@ export function CardDetail({ id }: { id: string }) {
                       router.push(`/cards/${next.id}`);
                     }
                   }}
-                  className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2"
+                  className="field"
                 >
                   {snapshot.card.languages?.map((entry) => (
                     <option key={entry.id} value={entry.language}>
@@ -150,22 +150,22 @@ export function CardDetail({ id }: { id: string }) {
               </label>
             ) : null}
             {(snapshot.card.languages?.length ?? 0) > 1 ? (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-zinc-400">
                 Le guide Cardmarket donne un prix par produit, pas par langue. Le français,
                 l’anglais et l’italien partagent souvent le même produit, donc le même prix. Le
                 japonais et le chinois ont parfois un autre produit, donc un autre prix.
               </p>
             ) : null}
             {(snapshot.card.languages?.length ?? 0) > 0 ? null : (
-              <p className="mt-2 text-slate-600">langue {snapshot.card.set.language}</p>
+              <p className="mt-2 text-zinc-400">langue {snapshot.card.set.language}</p>
             )}
-            <label className="mt-4 block text-sm text-slate-700" htmlFor="card-ebay-condition">
+            <label className="mt-4 block text-sm text-zinc-300" htmlFor="card-ebay-condition">
               État pour la recherche eBay
               <select
                 id="card-ebay-condition"
                 value={ebayCondition}
                 onChange={(event) => setEbayCondition(event.target.value)}
-                className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2"
+                className="field"
               >
                 <option value="NM">Near Mint</option>
                 <option value="EX">Excellent</option>
@@ -181,13 +181,13 @@ export function CardDetail({ id }: { id: string }) {
               language={snapshot.card.set.language}
               condition={ebayCondition}
             />
-            <p className="mt-6 text-sm font-medium tracking-wide text-slate-500 uppercase">
+            <p className="mt-6 text-sm font-medium tracking-wide text-zinc-500 uppercase">
               Variantes
             </p>
             {snapshot.card.variants.length === 0 ? (
-              <p className="mt-3 text-slate-600">Variante indisponible</p>
+              <p className="mt-3 text-zinc-400">Variante indisponible</p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
+              <ul className="mt-3 panel divide-y divide-white/10 overflow-hidden">
                 {snapshot.card.variants.map((variant) => (
                   <li key={variant.code} className="px-4 py-3">
                     <div className="flex items-center justify-between">
@@ -197,7 +197,7 @@ export function CardDetail({ id }: { id: string }) {
                           ? formatMarket({ amount: variant.market, currency: variant.currency })
                           : 'Prix indisponible'}
                         {variant.capturedOn ? (
-                          <span className="mt-1 block text-xs font-normal text-slate-500">
+                          <span className="mt-1 block text-xs font-normal text-zinc-500">
                             Prix de référence Cardmarket, toutes langues et tous états ·{' '}
                             {variant.capturedOn}
                             {variant.source ? ` · ${variant.source}` : ''}
@@ -208,7 +208,7 @@ export function CardDetail({ id }: { id: string }) {
                                   href={variant.sourceUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="font-medium text-sky-800 hover:underline"
+                                  className="link"
                                 >
                                   Voir les offres sur Cardmarket
                                 </a>
@@ -220,11 +220,11 @@ export function CardDetail({ id }: { id: string }) {
                     </div>
                     {variant.conditions?.length ? (
                       <>
-                        <p className="mt-3 text-sm text-slate-600">
+                        <p className="mt-3 text-sm text-zinc-400">
                           Estimation par état, calculée à partir du prix de référence. Ce n’est pas
                           un prix Cardmarket.
                         </p>
-                        <ul className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+                        <ul className="mt-2 grid gap-1 text-sm text-zinc-400 sm:grid-cols-2">
                           {variant.conditions.map((condition) => (
                             <li key={condition.code} className="flex justify-between gap-3">
                               <span>
@@ -257,17 +257,17 @@ export function CardDetail({ id }: { id: string }) {
                 ))}
               </ul>
             )}
-            <p className="mt-8 text-sm font-medium tracking-wide text-slate-500 uppercase">
+            <p className="mt-8 text-sm font-medium tracking-wide text-zinc-500 uppercase">
               Historique du prix
             </p>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-zinc-400">
               Courbe du prix de référence Cardmarket, tous états confondus
               {historyVariant ? ` · ${historyVariant}` : ''}.
             </p>
             {history?.id === id ? (
               <PriceChart points={history.points} />
             ) : (
-              <p role="status" className="mt-3 text-slate-600">
+              <p role="status" className="mt-3 text-zinc-400">
                 Chargement de l’historique
               </p>
             )}

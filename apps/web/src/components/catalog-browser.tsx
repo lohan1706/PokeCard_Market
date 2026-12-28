@@ -115,7 +115,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
   return (
     <div className="mt-8">
       <form
-        className="grid gap-3 md:grid-cols-6"
+        className="panel grid gap-3 p-4 md:grid-cols-6"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -136,7 +136,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         }}
       >
         <div className="md:col-span-2">
-          <label htmlFor="catalog-name" className="text-sm font-medium text-slate-700">
+          <label htmlFor="catalog-name" className="text-sm font-medium text-zinc-300">
             Nom
           </label>
           <input
@@ -144,7 +144,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
             name="name"
             key={query.name}
             defaultValue={query.name}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="field"
             placeholder="Dracaufeu, 4…"
           />
         </div>
@@ -164,7 +164,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
           options={rarities}
         />
         <div>
-          <label htmlFor="catalog-language" className="text-sm font-medium text-slate-700">
+          <label htmlFor="catalog-language" className="text-sm font-medium text-zinc-300">
             Langue
           </label>
           <select
@@ -178,7 +178,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
                 query.set && allowed.some((option) => option.value === query.set) ? query.set : '';
               changeFilter({ language, set });
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="field"
           >
             <option value="">Toutes</option>
             {languages.map((language) => (
@@ -203,14 +203,14 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
           options={conditions}
         />
         <div>
-          <label htmlFor="catalog-sort" className="text-sm font-medium text-slate-700">
+          <label htmlFor="catalog-sort" className="text-sm font-medium text-zinc-300">
             Tri
           </label>
           <select
             id="catalog-sort"
             value={query.sort}
             onChange={(event) => changeFilter({ sort: event.target.value })}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="field"
           >
             {SORTS.map((sort) => (
               <option key={sort.value} value={sort.value}>
@@ -220,14 +220,14 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
           </select>
         </div>
         <div>
-          <label htmlFor="catalog-direction" className="text-sm font-medium text-slate-700">
+          <label htmlFor="catalog-direction" className="text-sm font-medium text-zinc-300">
             Prix
           </label>
           <select
             id="catalog-direction"
             value={query.sort === 'price' ? query.direction : 'asc'}
             onChange={(event) => changeFilter({ sort: 'price', direction: event.target.value })}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="field"
           >
             <option value="asc">Croissant</option>
             <option value="desc">Décroissant</option>
@@ -236,7 +236,7 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         <div className="flex items-end">
           <button
             type="submit"
-            className="w-full rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800"
+            className="w-full btn"
           >
             Rechercher
           </button>
@@ -244,12 +244,12 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
       </form>
 
       {view === 'loading' ? (
-        <p role="status" className="mt-10 text-slate-600">
+        <p role="status" className="mt-10 text-zinc-400">
           Chargement du catalogue
         </p>
       ) : null}
       {view === 'error' ? (
-        <div role="alert" className="mt-10 rounded-md bg-rose-50 px-4 py-3 text-rose-800">
+        <div role="alert" className="mt-10 rounded-md border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-rose-200">
           <p>Le catalogue est indisponible.</p>
           <button
             type="button"
@@ -261,18 +261,18 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
         </div>
       ) : null}
       {view === 'empty' ? (
-        <p role="status" className="mt-10 text-slate-600">
+        <p role="status" className="mt-10 text-zinc-400">
           Aucune carte ne correspond à cette recherche.
         </p>
       ) : null}
       {view === 'success' && page ? (
         <>
-          <p className="mt-6 text-sm text-slate-500">
+          <p className="mt-6 text-sm text-zinc-500">
             {page.total} {page.total > 1 ? 'cartes' : 'carte'}
           </p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {page.items.map((card) => (
-              <li key={card.id}>
+              <li key={card.id} className="h-full">
                 <CardFace card={card} />
               </li>
             ))}
@@ -283,18 +283,18 @@ export function CatalogBrowser({ query }: { query: CatalogQuery }) {
                 type="button"
                 disabled={page.page <= 1}
                 onClick={() => replace({ ...query, page: page.page - 1 })}
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+                className="btn-ghost text-sm disabled:opacity-40"
               >
                 Précédent
               </button>
-              <span className="text-sm text-slate-600">
+              <span className="text-sm text-zinc-400">
                 Page {page.page} sur {page.pageCount}
               </span>
               <button
                 type="button"
                 disabled={page.page >= page.pageCount}
                 onClick={() => replace({ ...query, page: page.page + 1 })}
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+                className="btn-ghost text-sm disabled:opacity-40"
               >
                 Suivant
               </button>

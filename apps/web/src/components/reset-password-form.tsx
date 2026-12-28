@@ -30,25 +30,25 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <form className="mt-6 grid gap-4" onSubmit={(event) => void onSubmit(event)}>
-      <label className="text-sm text-slate-700">
+      <label className="text-sm text-zinc-300">
         Nouveau mot de passe
         <input
           name="password"
           type="password"
           required
           minLength={10}
-          className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+          className="field"
         />
       </label>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+        className="btn text-sm disabled:opacity-60"
       >
         Enregistrer
       </button>
       {error ? (
-        <p role="alert" className="text-sm text-rose-800">
+        <p role="alert" className="text-sm text-rose-300">
           {error}
         </p>
       ) : null}

@@ -41,39 +41,39 @@ export function LoginForm({ registered, nextPath }: { registered: boolean; nextP
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="mt-8 space-y-4">
       {registered ? (
-        <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <p className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
           Compte créé. Vous pouvez vous connecter.
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
           {error}
         </p>
       ) : null}
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-zinc-300">
         E-mail
         <input
           name="email"
           type="email"
           autoComplete="email"
           required
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+          className="field"
         />
       </label>
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-zinc-300">
         Mot de passe
         <input
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+          className="field"
         />
       </label>
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+        className="w-full btn disabled:opacity-60"
       >
         Se connecter
       </button>

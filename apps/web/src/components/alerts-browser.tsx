@@ -64,14 +64,14 @@ export function AlertsBrowser() {
 
   if (error) {
     return (
-      <p role="alert" className="mt-8 text-rose-800">
+      <p role="alert" className="mt-8 text-rose-300">
         Les alertes sont indisponibles.
       </p>
     );
   }
   if (!page) {
     return (
-      <p role="status" className="mt-8 text-slate-600">
+      <p role="status" className="mt-8 text-zinc-400">
         Chargement des alertes
       </p>
     );
@@ -82,25 +82,25 @@ export function AlertsBrowser() {
       <section>
         <h2 className="text-2xl font-semibold tracking-tight">Notifications</h2>
         {page.notifications.length === 0 ? (
-          <p className="mt-3 text-slate-600">Aucune notification pour le moment.</p>
+          <p className="mt-3 text-zinc-400">Aucune notification pour le moment.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+          <ul className="mt-4 panel divide-y divide-white/10 overflow-hidden">
             {page.notifications.map((notification) => (
               <li
                 key={notification.id}
                 className="flex flex-wrap items-start justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <p className="font-medium text-slate-900">{notification.title}</p>
-                  <p className="text-sm text-slate-600">{notification.body}</p>
+                  <p className="font-medium text-white">{notification.title}</p>
+                  <p className="text-sm text-zinc-400">{notification.body}</p>
                 </div>
                 {notification.readAt ? (
-                  <span className="text-sm text-slate-500">Lue</span>
+                  <span className="text-sm text-zinc-500">Lue</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => void send(`/alerts/notifications/${notification.id}`, 'PATCH')}
-                    className="text-sm font-medium text-sky-800 hover:underline"
+                    className="text-sm link"
                   >
                     Marquer comme lue
                   </button>
@@ -113,21 +113,21 @@ export function AlertsBrowser() {
       <section>
         <h2 className="text-2xl font-semibold tracking-tight">Alertes</h2>
         {page.alerts.length === 0 ? (
-          <p className="mt-3 text-slate-600">
+          <p className="mt-3 text-zinc-400">
             Aucune alerte. Ouvrez une carte ou un produit scellé pour en créer une.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+          <ul className="mt-4 panel divide-y divide-white/10 overflow-hidden">
             {page.alerts.map((alert) => (
               <li
                 key={alert.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <Link href={alert.href} className="font-medium text-sky-800 hover:underline">
+                  <Link href={alert.href} className="link">
                     {alert.name}
                   </Link>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-zinc-400">
                     {alert.detail} ·{' '}
                     {alert.direction === 'BELOW' ? 'passe sous' : 'passe au-dessus de'}{' '}
                     {alert.threshold} €{alert.market ? ` · prix actuel ${alert.market} €` : ''}
@@ -140,14 +140,14 @@ export function AlertsBrowser() {
                     onClick={() =>
                       void send(`/alerts/${alert.id}`, 'PATCH', { isActive: !alert.isActive })
                     }
-                    className="text-sm font-medium text-sky-800 hover:underline"
+                    className="text-sm link"
                   >
                     {alert.isActive ? 'Suspendre' : 'Réactiver'}
                   </button>
                   <button
                     type="button"
                     onClick={() => void send(`/alerts/${alert.id}`, 'DELETE')}
-                    className="text-sm font-medium text-rose-800 hover:underline"
+                    className="text-sm font-medium text-rose-300 hover:underline"
                   >
                     Supprimer
                   </button>

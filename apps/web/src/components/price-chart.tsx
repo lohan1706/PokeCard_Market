@@ -7,7 +7,7 @@ type Point = {
 
 export function PriceChart({ points, currency = 'EUR' }: { points: Point[]; currency?: string }) {
   if (points.length === 0) {
-    return <p className="mt-3 text-slate-600">Aucun historique de prix pour le moment.</p>;
+    return <p className="mt-3 text-zinc-400">Aucun historique de prix pour le moment.</p>;
   }
 
   const values = points.map((point) => Number(point.amount));
@@ -35,12 +35,12 @@ export function PriceChart({ points, currency = 'EUR' }: { points: Point[]; curr
         role="img"
         aria-label="Courbe du prix"
       >
-        <polyline fill="none" stroke="#0369a1" strokeWidth="3" points={line} />
+        <polyline fill="none" stroke="#a9c8ff" strokeWidth="3" points={line} />
         {coords.map((point) => (
-          <circle key={point.date} cx={point.x} cy={point.y} r="4" fill="#0369a1" />
+          <circle key={point.date} cx={point.x} cy={point.y} r="4" fill="#d9ccff" />
         ))}
       </svg>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-zinc-400">
         {points.length === 1
           ? `Un seul relevé pour l’instant, le ${first?.date} : ${first?.amount} ${currency === 'EUR' ? '€' : currency}. La courbe s’allongera à chaque mise à jour quotidienne.`
           : `Du ${first?.date} au ${last?.date} · ${points.length} relevés · dernier prix ${last?.amount} ${currency === 'EUR' ? '€' : currency}`}

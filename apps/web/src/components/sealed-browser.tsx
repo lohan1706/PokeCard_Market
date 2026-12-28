@@ -179,7 +179,7 @@ export function SealedBrowser() {
   return (
     <div className="mt-8">
       <form
-        className="grid gap-3 md:grid-cols-5"
+        className="panel grid gap-3 p-4 md:grid-cols-5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -196,16 +196,16 @@ export function SealedBrowser() {
           setPage(1);
         }}
       >
-        <label className="text-sm text-slate-700">
+        <label className="text-sm text-zinc-300">
           Nom
           <input
             name="name"
             defaultValue={name}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="field"
             placeholder="ETB, booster…"
           />
         </label>
-        <label className="text-sm text-slate-700">
+        <label className="text-sm text-zinc-300">
           Catégorie
           <select
             value={category}
@@ -218,7 +218,7 @@ export function SealedBrowser() {
               }
               setPage(1);
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="field"
           >
             <option value="">Toutes</option>
             {categories.map((item) => (
@@ -243,7 +243,7 @@ export function SealedBrowser() {
           placeholder="151, Set de Base…"
           options={extensions}
         />
-        <label className="text-sm text-slate-700" htmlFor="sealed-language">
+        <label className="text-sm text-zinc-300" htmlFor="sealed-language">
           Langue
           <select
             id="sealed-language"
@@ -261,7 +261,7 @@ export function SealedBrowser() {
               }
               setPage(1);
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="field"
           >
             <option value="">Toutes</option>
             {languages.map((item) => (
@@ -271,7 +271,7 @@ export function SealedBrowser() {
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-700" htmlFor="sealed-direction">
+        <label className="text-sm text-zinc-300" htmlFor="sealed-direction">
           Prix
           <select
             id="sealed-direction"
@@ -280,13 +280,13 @@ export function SealedBrowser() {
               setDirection(event.target.value === 'desc' ? 'desc' : 'asc');
               setPage(1);
             }}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            className="field"
           >
             <option value="asc">Croissant</option>
             <option value="desc">Décroissant</option>
           </select>
         </label>
-        <button type="submit" className="self-end rounded-md bg-sky-700 px-4 py-2 text-white">
+        <button type="submit" className="btn self-end">
           Rechercher
         </button>
       </form>
@@ -298,7 +298,7 @@ export function SealedBrowser() {
             setCategory('');
             setPage(1);
           }}
-          className={`rounded-full px-3 py-1 text-sm ${category === '' ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
+          className={`rounded-full px-3 py-1 text-sm ${category === '' ? 'bg-white text-black' : 'bg-white/5 text-zinc-300'}`}
         >
           Tous
         </button>
@@ -314,7 +314,7 @@ export function SealedBrowser() {
               }
               setPage(1);
             }}
-            className={`rounded-full px-3 py-1 text-sm ${category === item ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
+            className={`rounded-full px-3 py-1 text-sm ${category === item ? 'bg-white text-black' : 'bg-white/5 text-zinc-300'}`}
           >
             {categoryLabel(item)}
           </button>
@@ -322,52 +322,56 @@ export function SealedBrowser() {
       </div>
 
       {status === 'loading' ? (
-        <p role="status" className="mt-8 text-slate-600">
+        <p role="status" className="mt-8 text-zinc-400">
           Chargement des produits scellés
         </p>
       ) : null}
       {status === 'error' ? (
-        <p role="alert" className="mt-8 text-rose-800">
+        <p role="alert" className="mt-8 text-rose-300">
           Les produits scellés sont indisponibles.
         </p>
       ) : null}
       {status === 'ready' && data ? (
         <>
-          <p className="mt-6 text-sm text-slate-600">{data.total} produits</p>
-          <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+          <p className="mt-6 text-sm text-zinc-400">
+            {data.total} {data.total > 1 ? 'produits' : 'produit'}
+          </p>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3">
-                <div className="flex items-center gap-4">
+              <li key={item.id} className="h-full">
+                <Link
+                  href={
+                    language
+                      ? `/sealed/${item.id}?language=${encodeURIComponent(language)}`
+                      : `/sealed/${item.id}`
+                  }
+                  aria-label={item.name}
+                  className="panel flex h-full flex-col p-4 transition hover:border-white/20"
+                >
+                <div className="flex h-40 items-center justify-center rounded-2xl bg-[#0b0b10]">
                   <SealedFace
                     name={item.name}
                     category={categoryLabel(item.category)}
                     imageUrl={item.imageUrl}
+                    tile
                   />
-                  <div>
-                    <Link
-                      href={
-                        language
-                          ? `/sealed/${item.id}?language=${encodeURIComponent(language)}`
-                          : `/sealed/${item.id}`
-                      }
-                      className="font-medium text-sky-800 hover:underline"
-                    >
-                      {item.name}
-                    </Link>
-                    <p className="text-sm text-slate-500">
-                      {categoryLabel(item.category)}
-                      {item.set ? ` · ${item.set.name}` : ''}
-                    </p>
-                  </div>
                 </div>
-                <p className="text-right font-medium">
+                <span className="mt-4 text-lg font-semibold tracking-tight text-white">
+                  {item.name}
+                </span>
+                <p className="mt-1 text-sm text-zinc-500">
+                  {categoryLabel(item.category)}
+                  {item.set ? ` · ${item.set.name}` : ''}
+                </p>
+                <p className="mt-auto pt-4 text-xl font-semibold tracking-tight">
                   {item.market ? `${item.market} €` : 'Prix indisponible'}
                   {item.capturedOn ? (
-                    <span className="mt-1 block text-xs font-normal text-slate-500">
+                    <span className="mt-1 block text-xs font-normal text-zinc-500">
                       {basisLabel(item.priceBasis)} · {item.capturedOn}
                     </span>
                   ) : null}
                 </p>
+                </Link>
               </li>
             ))}
           </ul>
@@ -376,7 +380,7 @@ export function SealedBrowser() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((current) => current - 1)}
-              className="rounded-md border border-slate-300 px-3 py-2 disabled:opacity-40"
+              className="btn-ghost disabled:opacity-40"
             >
               Précédent
             </button>
@@ -384,7 +388,7 @@ export function SealedBrowser() {
               type="button"
               disabled={!data || page >= data.pageCount}
               onClick={() => setPage((current) => current + 1)}
-              className="rounded-md border border-slate-300 px-3 py-2 disabled:opacity-40"
+              className="btn-ghost disabled:opacity-40"
             >
               Suivant
             </button>
