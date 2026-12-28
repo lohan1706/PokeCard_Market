@@ -358,7 +358,10 @@ export function SealedBrowser() {
                     {categoryLabel(item.category)}
                     {item.set ? ` · ${item.set.name}` : ''}
                   </p>
-                  <p className="mt-auto pt-4 text-xl font-semibold tracking-tight">
+                  <p
+                    data-sealed-price={item.market ?? ''}
+                    className="mt-auto pt-4 text-xl font-semibold tracking-tight"
+                  >
                     {item.market ? `${item.market} €` : 'Prix indisponible'}
                     {item.capturedOn ? (
                       <span className="mt-1 block text-xs font-normal text-zinc-500">

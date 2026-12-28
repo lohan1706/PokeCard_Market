@@ -94,9 +94,11 @@ test.describe('catalog', () => {
     await expect(page.getByRole('img', { name: /Photo de/ }).first()).toBeVisible();
     await page.getByLabel('Prix').selectOption('desc');
     await expect(page.getByText(/\d+ produits/)).toBeVisible();
-    const sealedPrices = await page.locator('li p.text-right').allTextContents();
-    const firstSealed = Number(sealedPrices[0]?.replace(/[^\d.]/g, '').slice(0, 8));
-    const secondSealed = Number(sealedPrices[1]?.replace(/[^\d.]/g, '').slice(0, 8));
+    const sealedPrices = await page
+      .locator('[data-sealed-price]')
+      .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('data-sealed-price'))));
+    const firstSealed = sealedPrices[0] ?? Number.NaN;
+    const secondSealed = sealedPrices[1] ?? Number.NaN;
     expect(firstSealed).toBeGreaterThanOrEqual(secondSealed);
     await page.getByLabel('Prix').selectOption('asc');
     await page.getByRole('textbox', { name: 'Nom' }).fill('30th Celebration Booster');
