@@ -1,12 +1,15 @@
 // Construit le catalogue réel à partir de deux sources autorisées :
 // - tcgdex/cards-database (MIT) pour les extensions, les cartes et les identifiants Cardmarket
-// - les fichiers publics Cardmarket (price guide et produits non-singles)
+// - les fichiers publics Cardmarket (price guide, singles et produits non-singles)
 // PokéCardex n'est pas une source : sa base interdit l'extraction automatisée.
 import { createWriteStream } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { cardMatchInfo, correctCardmarketMappings } = require('./cardmarket-mapping.cjs');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = process.env.CATALOG_OUT ?? path.join(ROOT, 'prisma/data/real-catalog.json.gz');
@@ -14,6 +17,7 @@ const CACHE = process.env.CATALOG_CACHE ?? '/tmp/pcm-data';
 
 const CARDMARKET_FILES = {
   prices: 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json',
+  singles: 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json',
   nonsingles:
     'https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_6.json',
 };
@@ -367,6 +371,7 @@ async function loadRegion(dbDir, region, language, nameKeys) {
       if (variants.length === 0) {
         variants.push({ code: 'NORMAL', cardmarket: cardmarketId(source) });
       }
+      const match = cardMatchInfo(source);
       cards.push({
         externalId: `tcgdex:${language}:${sourceSetId}-${localId}`.slice(0, 64),
         setCode: set.code,
@@ -377,6 +382,9 @@ async function loadRegion(dbDir, region, language, nameKeys) {
         hp: numberField(source, 'hp'),
         imageUrl: imageBase ? `${imageBase}/high.webp` : null,
         variants,
+        englishName: match.englishName,
+        detail: match.detail,
+        holo: match.holo,
       });
     }
   }
@@ -398,6 +406,7 @@ async function loadRegion(dbDir, region, language, nameKeys) {
 async function main() {
   const dbDir = await ensureSources();
   const pricesJson = await readJson(path.join(CACHE, 'prices.json'));
+  const singlesJson = await readJson(path.join(CACHE, 'singles.json'));
   const nonsinglesJson = await readJson(path.join(CACHE, 'nonsingles.json'));
   const prices = new Map(pricesJson.priceGuides.map((row) => [row.idProduct, row]));
 
@@ -421,6 +430,13 @@ async function main() {
     ...japanese.cards,
     ...chinese.cards,
   ];
+  const corrected = correctCardmarketMappings(cards, sets, singlesJson.products);
+  for (const card of cards) {
+    delete card.englishName;
+    delete card.detail;
+    delete card.holo;
+  }
+
   const expansionToSet = new Map();
   for (const set of sets) {
     if (set.cardmarketExpansionId && !expansionToSet.has(set.cardmarketExpansionId)) {
@@ -478,6 +494,7 @@ async function main() {
         pricedSealed,
         sealedLinked: sealed.filter((item) => item.setCode).length,
         priceGuideCreatedAt: pricesJson.createdAt,
+        correctedMappings: corrected,
         out: OUT,
       },
       null,

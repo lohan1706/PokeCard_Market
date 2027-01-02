@@ -63,29 +63,30 @@ async function tick(prisma: PrismaClient): Promise<void> {
   }
 
   const now = new Date();
-  try {
-    const backfill = await backfillLastMonthHistory(prisma);
-    if (!backfill.skipped) {
-      console.log(
-        `History backfill ${backfill.previousOn} -> ${backfill.comparedOn}: ${backfill.cardPrices} card prices, ${backfill.sealedPrices} sealed prices`,
-      );
-    }
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-  }
+  const lastCatalog = await lastSuccess(prisma, provider.id, 'SETS');
+  const lastPrices = await lastSuccess(prisma, provider.id, 'PRICES');
+  const catalogDue = refreshDue(lastCatalog, now, CATALOG_REFRESH_MS);
+  const pricesDue = refreshDue(lastPrices, now, PRICE_REFRESH_MS);
+  console.log(
+    `Refresh check: catalog ${catalogDue ? 'due' : 'current'} (last ${lastCatalog?.toISOString() ?? 'never'}), prices ${pricesDue ? 'due' : 'current'} (last ${lastPrices?.toISOString() ?? 'never'})`,
+  );
 
-  if (refreshDue(await lastSuccess(prisma, provider.id, 'SETS'), now, CATALOG_REFRESH_MS)) {
+  if (catalogDue) {
     console.log('Weekly catalog refresh started');
-    await recordRun(prisma, provider.id, 'SETS', async () => {
-      const result = await refreshCatalog(prisma);
-      console.log(
-        `Catalog refresh: ${result.sets} sets, ${result.cardsAdded} cards added, ${result.sealedAdded} sealed products added`,
-      );
-      return { pricesWritten: 0, setsSeen: result.sets, cardsSeen: result.cardsAdded };
-    });
+    try {
+      await recordRun(prisma, provider.id, 'SETS', async () => {
+        const result = await refreshCatalog(prisma);
+        console.log(
+          `Catalog refresh: ${result.sets} sets, ${result.cardsAdded} cards added, ${result.sealedAdded} sealed products added`,
+        );
+        return { pricesWritten: 0, setsSeen: result.sets, cardsSeen: result.cardsAdded };
+      });
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : error);
+    }
   }
 
-  if (refreshDue(await lastSuccess(prisma, provider.id, 'PRICES'), now, PRICE_REFRESH_MS)) {
+  if (pricesDue) {
     console.log('Daily Cardmarket price refresh started');
     await recordRun(prisma, provider.id, 'PRICES', async () => {
       const result = await refreshCardmarketPrices(prisma);
@@ -100,6 +101,17 @@ async function tick(prisma: PrismaClient): Promise<void> {
         cardsSeen: 0,
       };
     });
+  }
+
+  try {
+    const backfill = await backfillLastMonthHistory(prisma);
+    if (!backfill.skipped) {
+      console.log(
+        `History backfill ${backfill.previousOn} -> ${backfill.comparedOn}: ${backfill.cardPrices} card prices, ${backfill.sealedPrices} sealed prices`,
+      );
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
   }
 }
 
@@ -124,19 +136,23 @@ async function bootstrap(): Promise<void> {
   });
 
   console.log('Catalog worker started. Prices refresh daily, catalog weekly.');
-  try {
-    const repaired = await repairStoredPrices(prisma);
-    console.log(
-      `Price repair: ${repaired.cards} card prices, ${repaired.sealed} sealed prices, ${repaired.removedSealed} sealed prices removed`,
-    );
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-  }
+  let repairedOnce = false;
   for (;;) {
     try {
       await tick(prisma);
     } catch (error) {
       console.error(error instanceof Error ? error.message : error);
+    }
+    if (!repairedOnce) {
+      repairedOnce = true;
+      try {
+        const repaired = await repairStoredPrices(prisma);
+        console.log(
+          `Price repair: ${repaired.cards} card prices, ${repaired.sealed} sealed prices, ${repaired.removedSealed} sealed prices removed`,
+        );
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : error);
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY_MS));
   }
