@@ -21,7 +21,7 @@ Routes réservées au rôle `ADMIN` :
 - `GET /api/v1/admin/sync/status`
 - `GET /api/v1/admin/sync/errors`
 
-Le corps accepte `provider` (`DEMO` ou `TCGDEX`), `setCode`, `limit` (1 à 20), `language` et `cursor`. Les cartes et les prix exigent `setCode`. Une requête ne suit pas le curseur toute seule : `nextCursor` est seulement renvoyé. La synchronisation bornée d’administration n’a pas de cron. Le worker, lui, retélécharge le guide Cardmarket chaque jour et reconstruit le catalogue TCGdex chaque semaine.
+Le corps accepte `provider` (`DEMO` ou `TCGDEX`), `setCode`, `limit` (1 à 20), `language` et `cursor`. Les cartes et les prix exigent `setCode`. Une requête ne suit pas le curseur toute seule : `nextCursor` est seulement renvoyé. La synchronisation bornée d’administration n’a pas de cron. Le worker, lui, retélécharge le guide Cardmarket chaque jour et reconstruit le catalogue TCGdex chaque semaine. Le contrôle d’échéance passe avant la réparation d’historique, pour qu’un rafraîchissement en retard parte dès le premier passage.
 
 `provider=TCGDEX` répond `409` tant que `TCGDEX_SYNC_ENABLED` n’est pas `true`. Un fournisseur dont `PriceProvider.isActive` est faux est aussi refusé. Cette phase ne lance aucun import réel.
 

@@ -71,6 +71,7 @@ L’API Cardmarket reste fermée aux nouveaux accès et réservée à la gestion
 Cardmarket publie en revanche des fichiers quotidiens, sans clé :
 
 - `https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json`
+- `https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json`
 - `https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_6.json`
 
 Ce guide est écrasé chaque jour. Pour démarrer avec un relevé d’environ un mois, l’application lit l’archive publique du même guide : `https://raw.githubusercontent.com/ZyzyThePizi/pokemon-price-data/main/history/`. Elle n’écrit que l’historique. Les prix courants restent ceux du guide Cardmarket du jour. Les pages HTML de Cardmarket ne sont pas téléchargées.
@@ -79,7 +80,7 @@ L’annonce officielle et l’article Scryfall x Cardmarket indiquent que le cat
 
 Cardmarket vend pourtant chaque exemplaire selon un état : Mint, Near Mint, Excellent, Good, Light Played, Played, Poor. Comme le guide public ne donne pas de prix par état, l’application affiche le prix de référence tous états, puis une estimation par état. Near Mint reprend le prix de référence. Les autres états appliquent un coefficient interne : Mint 1,15 ; Excellent 0,85 ; Good 0,70 ; Light Played 0,50 ; Played 0,35 ; Poor 0,20. Ces montants ne sont pas des annonces Cardmarket. Les liens produit ouvrent Cardmarket avec le filtre de langue de la carte, et dans la collection avec l’état de l’exemplaire. Un prix vérifié, saisi après consultation de ces offres, peut être enregistré sur l’élément de collection.
 
-Les identifiants produit viennent de `tcgdex/cards-database` (`thirdParty.cardmarket`), sous licence MIT. Les extensions et les noms français ou japonais viennent de la même base. PokéCardex interdit l’extraction de sa base : elle n’est pas utilisée.
+Les identifiants produit viennent de `tcgdex/cards-database` (`thirdParty.cardmarket`), sous licence MIT. Quand cet identifiant désigne un autre nom, une autre extension ou d’autres attaques, le catalogue le remplace par le produit Cardmarket de la liste publique des singles. Les extensions et les noms français ou japonais viennent de la même base. PokéCardex interdit l’extraction de sa base : elle n’est pas utilisée.
 
 ## PokéCardex
 

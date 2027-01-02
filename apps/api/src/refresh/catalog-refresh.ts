@@ -48,6 +48,14 @@ async function readCatalog(file: string): Promise<CatalogFile> {
   return JSON.parse(gunzipSync(compressed).toString('utf8')) as CatalogFile;
 }
 
+async function readSingles(): Promise<Map<number, string>> {
+  const file = path.join(process.env.CATALOG_CACHE ?? '/tmp/pcm-data', 'singles.json');
+  const parsed = JSON.parse(await readFile(file, 'utf8')) as {
+    products: Array<{ idProduct: number; name: string }>;
+  };
+  return new Map(parsed.products.map((product) => [product.idProduct, product.name]));
+}
+
 export async function refreshCatalog(prisma: PrismaClient): Promise<CatalogRefreshResult> {
   const output = path.join('/tmp', 'pokecard-real-catalog.json.gz');
   await execFileAsync(process.execPath, ['scripts/build-real-catalog.mjs'], {
@@ -56,6 +64,7 @@ export async function refreshCatalog(prisma: PrismaClient): Promise<CatalogRefre
     timeout: 10 * 60 * 1000,
   });
   const catalog = await readCatalog(output);
+  const productNames = await readSingles();
   const variants = await prisma.variant.findMany();
   const variantIds = new Map(variants.map((variant) => [variant.code, variant.id]));
 
@@ -86,13 +95,78 @@ export async function refreshCatalog(prisma: PrismaClient): Promise<CatalogRefre
   const setIds = new Map(storedSets.map((set) => [set.code, set.id]));
   const existingCards = await prisma.card.findMany({
     where: { externalId: { startsWith: 'tcgdex:' } },
-    select: { externalId: true, imageUrl: true },
+    select: {
+      id: true,
+      externalId: true,
+      imageUrl: true,
+      number: true,
+      set: { select: { code: true } },
+      variants: {
+        select: {
+          id: true,
+          cardmarketProductId: true,
+          variant: { select: { code: true } },
+        },
+      },
+    },
   });
-  const knownCards = new Map(existingCards.map((card) => [card.externalId, card.imageUrl]));
+  const knownCards = new Map(existingCards.map((card) => [card.externalId, card]));
   const missingCards = catalog.cards.filter((card) => !knownCards.has(card.externalId));
-  const imageUpdates = catalog.cards.filter(
-    (card) => knownCards.has(card.externalId) && knownCards.get(card.externalId) !== card.imageUrl,
-  );
+  const correctedIdsBySet = new Map<string, Map<number, Set<string>>>();
+  for (const card of catalog.cards) {
+    for (const variant of card.variants) {
+      if (!variant.cardmarket) {
+        continue;
+      }
+      const setIds = correctedIdsBySet.get(card.setCode) ?? new Map<number, Set<string>>();
+      const owners = setIds.get(variant.cardmarket) ?? new Set<string>();
+      owners.add(card.number);
+      setIds.set(variant.cardmarket, owners);
+      correctedIdsBySet.set(card.setCode, setIds);
+    }
+  }
+  const mappingUpdates: Array<{ id: string; cardmarketProductId: number | null }> = [];
+  for (const card of catalog.cards) {
+    const stored = knownCards.get(card.externalId);
+    if (!stored) {
+      continue;
+    }
+    for (const variant of card.variants) {
+      const current = stored.variants.find((item) => item.variant.code === variant.code);
+      if (!current || current.cardmarketProductId === variant.cardmarket) {
+        continue;
+      }
+      const currentName = current.cardmarketProductId
+        ? productNames.get(current.cardmarketProductId)
+        : undefined;
+      const nextName = variant.cardmarket ? productNames.get(variant.cardmarket) : undefined;
+      const owners = current.cardmarketProductId
+        ? correctedIdsBySet.get(card.setCode)?.get(current.cardmarketProductId)
+        : undefined;
+      const claimedByOtherCard = Boolean(
+        owners && [...owners].some((number) => number !== card.number),
+      );
+      if (currentName && nextName && currentName === nextName && !claimedByOtherCard) {
+        continue;
+      }
+      mappingUpdates.push({ id: current.id, cardmarketProductId: variant.cardmarket });
+    }
+  }
+  for (let index = 0; index < mappingUpdates.length; index += 200) {
+    const chunk = mappingUpdates.slice(index, index + 200);
+    await prisma.$transaction(
+      chunk.map((row) =>
+        prisma.cardVariant.update({
+          where: { id: row.id },
+          data: { cardmarketProductId: row.cardmarketProductId },
+        }),
+      ),
+    );
+  }
+  const imageUpdates = catalog.cards.filter((card) => {
+    const stored = knownCards.get(card.externalId);
+    return Boolean(stored) && stored?.imageUrl !== card.imageUrl;
+  });
   for (let index = 0; index < imageUpdates.length; index += 200) {
     const chunk = imageUpdates.slice(index, index + 200);
     await prisma.$transaction(

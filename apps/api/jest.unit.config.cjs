@@ -1,6 +1,6 @@
 /** @type {import('jest').Config} */
 module.exports = {
-  moduleFileExtensions: ['js', 'json', 'ts'],
+  moduleFileExtensions: ['js', 'cjs', 'json', 'ts'],
   rootDir: '.',
   testEnvironment: 'node',
   testRegex: 'test/unit/.*\\.spec\\.ts$',
